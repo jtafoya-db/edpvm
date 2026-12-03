@@ -82,6 +82,14 @@ import {
 import type { DeltaSnapshot } from "../snapshot-cache.ts";
 import type { StoreNames } from "../sql-builder.ts";
 import { APPLICATIONS, ENTRIES, ENTRY_ACTIONS, entryLabel } from "./teams-model.ts";
+import { insertNotifications } from "./notifications-model.ts";
+import { systemMembershipReaderFor, type MembershipAreaConfig } from "./membership.ts";
+import {
+  resolveNotificationRecipients,
+  resolveReviewerRecipients,
+  type ReviewerGroupSnapshot,
+} from "../../../data/notifications/recipients.ts";
+import type { ReviewerNotificationDelivery } from "../../../data/notifications/types.ts";
 import {
   NO_DISPLAY_NUMBER,
   allocateDisplayCode,
@@ -566,7 +574,30 @@ function resubmissionRecord(action: ActionPart): OnboardingResubmissionRecord | 
   if (action.action !== "resubmitted" || !action.payload) return undefined;
   const value = JSON.parse(action.payload) as Partial<OnboardingResubmissionRecord>;
   if (typeof value.answer !== "string" || !Array.isArray(value.changes)) return undefined;
-  return { answer: value.answer, changes: value.changes };
+  const delivery = reviewerNotificationOf(value.reviewerNotification);
+  return {
+    answer: value.answer,
+    changes: value.changes,
+    ...(delivery ? { reviewerNotification: delivery } : {}),
+  };
+}
+
+/** A notification outcome stored on any source action's structured payload. */
+function notificationDeliveryOf(action: ActionPart): ReviewerNotificationDelivery | undefined {
+  if (!action.payload) return undefined;
+  const value = JSON.parse(action.payload) as { notificationDelivery?: unknown };
+  return reviewerNotificationOf(value.notificationDelivery);
+}
+
+/** A stored reviewer-notification outcome (#101), or undefined on rows from before it. */
+function reviewerNotificationOf(value: unknown): ReviewerNotificationDelivery | undefined {
+  if (!value || typeof value !== "object") return undefined;
+  const { status, reason } = value as { status?: unknown; reason?: unknown };
+  if (status === "delivered") return { status };
+  if (status === "undelivered" && typeof reason === "string") {
+    return { status, reason } as ReviewerNotificationDelivery;
+  }
+  return undefined;
 }
 
 /**
@@ -800,6 +831,7 @@ function assembleRequest(
   const intake = intakeFrom(row, datasets, owners);
   const decisions: OnboardingDecision[] = orderedActions.map((action) => {
     const resubmission = resubmissionRecord(action);
+    const notificationDelivery = notificationDeliveryOf(action);
     return {
       kind: decisionKind(action.action),
       // `to_json` drops null fields, so a child row aggregated on the warehouse
@@ -811,6 +843,7 @@ function assembleRequest(
       at: new Date(action.occurred_at).toISOString(),
       note: action.note ?? "",
       ...(resubmission ? { resubmission } : {}),
+      ...(notificationDelivery ? { notificationDelivery } : {}),
     };
   });
   const sendBack = row.open_send_back_action_id
@@ -1325,17 +1358,40 @@ async function writeIntakeChildren(
 export interface OnboardingAreaDeps {
   /** The deploy-time SLA targets, holidays and due-soon threshold (#157). */
   slaConfig: () => EffectiveSlaConfig;
+  /**
+   * The reviewer group a resubmission's notifications fan out to (#101): the
+   * EDP admin group (#226) and an unscoped server-side reader of its
+   * membership snapshot (#115), given this command's read.
+   */
+  reviewerGroup: (read: ReadFn) => ReviewerGroupSnapshot;
 }
 
-const defaultDeps: OnboardingAreaDeps = {
-  slaConfig: () => configuredSlaConfig(),
-};
+/**
+ * The deployed reviewer group: `EDP_ADMIN_GROUP_ID`, whose members the
+ * snapshot job collects as its `admin` group, read through the app's
+ * snapshot grants.
+ */
+export function configuredReviewerGroup(
+  membership: MembershipAreaConfig | undefined,
+  adminGroupId: () => string | undefined = () => process.env["EDP_ADMIN_GROUP_ID"],
+) {
+  return (read: ReadFn): ReviewerGroupSnapshot => ({
+    adminGroupId: adminGroupId()?.trim() || undefined,
+    // System visibility: the recipients are worked out on the server, never shown to the provider.
+    reader: membership ? systemMembershipReaderFor(membership, read) : undefined,
+  });
+}
 
 export function registerOnboardingArea(
   registry: Registry,
-  overrides: Partial<OnboardingAreaDeps> = {},
+  overrides: Partial<OnboardingAreaDeps> & { membership?: MembershipAreaConfig } = {},
 ): void {
-  const deps: OnboardingAreaDeps = { ...defaultDeps, ...overrides };
+  const { membership, ...rest } = overrides;
+  const deps: OnboardingAreaDeps = {
+    slaConfig: () => configuredSlaConfig(),
+    reviewerGroup: configuredReviewerGroup(membership),
+    ...rest,
+  };
   const sla = () => cloneEffectiveSlaConfig(deps.slaConfig());
   const commandResult = (row: Record<string, unknown>) => result(row, sla());
   // The provider's own writes and reads carry match state only (#103, 103-B).
@@ -1506,6 +1562,23 @@ export function registerOnboardingArea(
         open_send_back_from_stage: ctx.payload.decision.type === "send-back" ? current.stage : null,
         open_send_back_action_id: ctx.payload.decision.type === "send-back" ? ctx.actionId : null,
       });
+      let notificationDelivery: ReviewerNotificationDelivery | undefined;
+      // The provider hears about a send-back in the same block (#101).
+      if (ctx.payload.decision.type === "send-back") {
+        const delivery = await resolveNotificationRecipients(
+          { type: "person", principalId: current.provider_principal_id },
+          { reader: undefined },
+          { now: ctx.occurredAt, actorPrincipalId: ctx.user.principalId },
+        );
+        await insertNotifications(ctx, {
+          kind: "onboarding-send-back",
+          stage: current.stage,
+          sourceRecordId: current.uuid,
+          recipients: delivery.recipients,
+          delivery: delivery.delivery,
+        });
+        notificationDelivery = delivery.delivery;
+      }
       return {
         recordId: current.uuid,
         recordVersion: version,
@@ -1518,6 +1591,7 @@ export function registerOnboardingArea(
                 : "approved",
           change: { stage: [current.stage, to] },
           note,
+          payload: notificationDelivery ? { notificationDelivery } : undefined,
         },
       };
     },
@@ -1585,12 +1659,18 @@ export function registerOnboardingArea(
             session,
           )
         : NO_MATCH;
+      // Each current member of the reviewer group, from the snapshot, now (#101 Q1).
+      const reviewers = await resolveReviewerRecipients(deps.reviewerGroup(ctx.read), {
+        now: ctx.occurredAt,
+        actorPrincipalId: ctx.user.principalId,
+      });
       const resubmission: OnboardingResubmissionRecord = {
         answer,
         changes: resubmissionChanges(stored, merged, undefined, {
           before: storedOwner,
           after: owner,
         }),
+        reviewerNotification: reviewers.delivery,
       };
       // Back to the stage that sent it back (#221): the open send-back on the
       // row, then the stage on its send-back action, never the request body.
@@ -1622,6 +1702,15 @@ export function registerOnboardingArea(
         open_send_back_action_id: null,
       });
       if (sent) await writeIntakeChildren(ctx, current.uuid, stored, merged, storedMatches);
+      if (isReviewStage(to)) {
+        await insertNotifications(ctx, {
+          kind: "onboarding-response",
+          stage: to,
+          sourceRecordId: current.uuid,
+          recipients: reviewers.recipients,
+          delivery: reviewers.delivery,
+        });
+      }
       return {
         recordId: current.uuid,
         recordVersion: version,
@@ -1629,7 +1718,7 @@ export function registerOnboardingArea(
           action: "resubmitted",
           change: { stage: [current.stage, to] },
           note,
-          payload: resubmission,
+          payload: { ...resubmission, notificationDelivery: reviewers.delivery },
         },
       };
     },

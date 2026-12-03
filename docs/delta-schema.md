@@ -1,6 +1,8 @@
 # Delta table shapes implied by the data seam
 
 > **Legacy schema.** This describes the #72 store that exists today. [ADR-0007](adr/0007-mvp-delta-data-model.md) and [the data model](data-model.md) define the target. Do not add new application tables here.
+>
+> Tables added since are catalogued in the data model only, for example `notifications.notifications` and `notifications.notification_actions` (#101, [Notifications](data-model.md#notifications-notifications)).
 
 The data-access seam (`src/data/store.ts`) models three state families —
 **catalog**, **request** and **status**. This document describes the Delta

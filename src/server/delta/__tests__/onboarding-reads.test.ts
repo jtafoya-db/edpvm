@@ -171,7 +171,12 @@ beforeEach(() => {
   vi.useFakeTimers({ toFake: ["Date"] });
   vi.setSystemTime(new Date("2026-09-28T09:00:00.000Z"));
   warehouse = createSqliteWarehouse({
-    files: ["store-admin.sql", "store-teams.sql", "store-onboarding.sql"],
+    files: [
+      "store-admin.sql",
+      "store-teams.sql",
+      "store-onboarding.sql",
+      "store-notifications.sql",
+    ],
   });
   executed = [];
   const client = {

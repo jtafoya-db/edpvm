@@ -194,6 +194,10 @@ export function snapshotMarkerStatement(names: StoreNames): string {
       actionMarker(t("initiatives", "initiative_actions"), "initiative_actions"),
       actionMarker(t("initiatives", "dataset_actions"), "dataset_actions"),
     ]),
+    areaMarker("notifications", [
+      `(SELECT concat('notifications:', CAST(count(*) AS STRING), ':', ${sqlString("max(created_at)")}, ':', ${sqlString("max(id)")}) FROM ${t("notifications", "notifications")})`,
+      actionMarker(t("notifications", "notification_actions"), "notification_actions"),
+    ]),
     areaMarker("onboarding", [
       actionMarker(t("onboarding", "onboarding_request_actions"), "onboarding_request_actions"),
     ]),
@@ -365,6 +369,14 @@ export const SNAPSHOT_TABLES: SnapshotTable[] = [
   // Only the action log: the versions table holds every definition's YAML (#201).
   { area: "eir-definitions", schema: "eir", table: "eir_definition_actions" },
   { area: "privacy", schema: "privacy", table: "acknowledgments" },
+  // In-app notifications (#101): references only; the text is on the onboarding actions.
+  {
+    area: "notifications",
+    schema: "notifications",
+    table: "notifications",
+    orderBy: "created_at DESC",
+  },
+  { area: "notifications", schema: "notifications", table: "notification_actions" },
 ];
 
 export const SNAPSHOT_AREAS = [...new Set(SNAPSHOT_TABLES.map((table) => table.area))].sort();

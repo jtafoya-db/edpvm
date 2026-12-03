@@ -149,4 +149,43 @@ describe("membership read area", () => {
     expect(read).toHaveBeenCalledTimes(1);
     expect(read.mock.calls[0]?.[0].statement).not.toContain("domain IN");
   });
+
+  it("gives anyone but EDP staff the latest run's freshness, never its group IDs (#101)", async () => {
+    const registry = createRegistry();
+    registerMembershipArea(registry, { catalog: "catalog", schema: "membership" });
+    const definition = registry.findRead("membership", "latest-run")!;
+    const row = {
+      run_id: "run-1",
+      started_at: "2026-10-31T12:00:00.000Z",
+      ended_at: "2026-10-31T12:01:00.000Z",
+      status: "succeeded",
+      groups_expected: ["grp-edp-admin", "grp-domain"],
+      groups_read: ["grp-edp-admin", "grp-domain"],
+    };
+    const readAs = (user: SessionUser) =>
+      definition.run({
+        query: {},
+        user,
+        names: createStoreNames("catalog", ""),
+        read: vi.fn().mockResolvedValueOnce([row]),
+      });
+
+    const forTenant = await readAs(tenant);
+    expect(forTenant).toEqual({
+      runId: "run-1",
+      startedAt: row.started_at,
+      endedAt: row.ended_at,
+      status: "succeeded",
+      groupsExpected: [],
+      groupsRead: [],
+      // Worked out from the full sets, so freshness still reads the same.
+      complete: true,
+    });
+    expect(JSON.stringify(forTenant)).not.toContain("grp-edp-admin");
+    await expect(readAs({ ...tenant, isAdmin: true })).resolves.toMatchObject({
+      groupsExpected: ["grp-edp-admin", "grp-domain"],
+      groupsRead: ["grp-edp-admin", "grp-domain"],
+      complete: true,
+    });
+  });
 });

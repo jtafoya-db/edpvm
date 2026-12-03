@@ -116,7 +116,7 @@ const STATUS_LOOK: Record<
   { bg: string; fg: string; icon: string; label: string }
 > = {
   requested: {
-    bg: "var(--color-blue-5v)",
+    bg: "var(--surface-status-tint)",
     fg: "var(--theme-primary)",
     icon: "schedule",
     label: "Requested",
@@ -134,8 +134,8 @@ const STATUS_LOOK: Record<
     label: "Rejected",
   },
   withdrawn: {
-    bg: "var(--color-gray-cool-2)",
-    fg: "var(--color-gray-cool-70)",
+    bg: "var(--surface-subtle)",
+    fg: "var(--text-secondary)",
     icon: "close",
     label: "Withdrawn",
   },
@@ -169,7 +169,7 @@ function tab(active: boolean): CSSProperties {
     fontFamily: "var(--font-sans)",
     fontSize: "var(--font-size-2xs)",
     fontWeight: active ? 700 : 500,
-    color: active ? "var(--theme-primary)" : "var(--color-gray-cool-60)",
+    color: active ? "var(--theme-primary)" : "var(--text-muted)",
     borderBottom: active ? "3px solid var(--theme-primary)" : "3px solid transparent",
     marginBottom: -1,
     textDecoration: "none",
@@ -210,7 +210,7 @@ export function RequestTabs({
     >
       {tabs.map((t) => {
         const active = t.id === current;
-        const color = active ? "var(--theme-primary)" : "var(--color-gray-cool-60)";
+        const color = active ? "var(--theme-primary)" : "var(--text-muted)";
         return (
           <a
             key={t.id}

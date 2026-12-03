@@ -32,12 +32,12 @@ function pick(tone: Tone): { bg: string; fg: string } {
 /** The colour family and icon a request row leads with. */
 export function requestTone(request: OnboardingRequest): { bg: string; fg: string; icon: string } {
   if (request.stage === "rejected" || request.stage === "withdrawn") {
-    return { bg: "var(--color-gray-5)", fg: "var(--color-gray-cool-60)", icon: "description" };
+    return { bg: "var(--surface-muted)", fg: "var(--text-muted)", icon: "description" };
   }
   if (request.stage === "standup") return { ...pick("success"), icon: "check_circle" };
   if (request.stage === "submitted") return { ...pick("warning"), icon: "warning" };
   const sla = request.sla ? SLA_TONE[request.sla.state] : SLA_TONE["on-track"];
   return sla.tone === "success"
-    ? { bg: "var(--color-blue-5v)", fg: "var(--color-blue-warm-70v)", icon: "schedule" }
+    ? { bg: "var(--surface-status-tint)", fg: "var(--theme-primary-dark)", icon: "schedule" }
     : { ...pick(sla.tone), icon: sla.icon };
 }

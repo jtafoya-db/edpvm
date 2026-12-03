@@ -35,12 +35,12 @@ function ArchBox({
       fg: "var(--text-default)",
     },
     primary: {
-      bg: "var(--color-blue-5v)",
+      bg: "var(--surface-info-tint)",
       border: "var(--theme-primary)",
       fg: "var(--theme-primary)",
     },
     warn: {
-      bg: "var(--color-orange-5v)",
+      bg: "var(--surface-accent-warm-tint)",
       border: "var(--theme-accent-warm-dark)",
       fg: "var(--theme-accent-warm-darker)",
     },
@@ -89,12 +89,12 @@ export function ArchDiagram({
     <div
       style={{
         flex: "0 0 auto",
-        color: "var(--color-gray-cool-50)",
+        color: "var(--text-subtle)",
         display: "flex",
         alignItems: "center",
       }}
     >
-      <Icon name="arrow_forward" size={20} color="var(--color-gray-cool-50)" />
+      <Icon name="arrow_forward" size={20} color="var(--text-subtle)" />
     </div>
   );
   return (
@@ -102,7 +102,7 @@ export function ArchDiagram({
       style={{
         border: "1px solid var(--border-default)",
         borderRadius: "var(--radius-md)",
-        background: "var(--color-gray-cool-1)",
+        background: "var(--surface-faint)",
         padding: 18,
       }}
     >
@@ -162,7 +162,7 @@ export function RevRow({
         padding: "14px 16px",
         border: "1px solid var(--border-default)",
         borderRadius: "var(--radius-md)",
-        background: "var(--color-gray-cool-1)",
+        background: "var(--surface-faint)",
       }}
     >
       <div
@@ -170,7 +170,7 @@ export function RevRow({
           width: 40,
           height: 40,
           borderRadius: "var(--radius-md)",
-          background: "var(--color-blue-5v)",
+          background: "var(--surface-info-tint)",
           display: "flex",
           alignItems: "center",
           justifyContent: "center",

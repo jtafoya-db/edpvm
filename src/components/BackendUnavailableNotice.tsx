@@ -31,7 +31,7 @@ export function BackendUnavailableNotice({
         style={{
           marginTop: 12,
           padding: 12,
-          background: "var(--color-gray-5, #f0f0f0)",
+          background: "var(--surface-muted, #f0f0f0)",
           borderRadius: 6,
           overflowX: "auto",
           fontSize: "0.8rem",

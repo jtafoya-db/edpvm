@@ -78,6 +78,13 @@ import type {
   OwnerMatchInput,
 } from "./types";
 import type { UserProfile } from "../types";
+import type { NotificationOutbox } from "../notifications/memory";
+import type { NotificationRecord } from "../notifications/types";
+import {
+  resolveNotificationRecipients,
+  resolveReviewerRecipients,
+} from "../notifications/recipients";
+import { onboardingNotificationSource } from "../notifications/source";
 import {
   cloneEffectiveSlaConfig,
   DEFAULT_EFFECTIVE_SLA_CONFIG,
@@ -151,6 +158,12 @@ export interface MemoryOnboardingStoreConfig {
    * adapter passes the one EDP staff see; left out, the store keeps its own.
    */
   onboardUserEntries?: OnboardUserEntries;
+  /**
+   * Where send-back and resubmission notifications go (#101). Left out, none
+   * are written and a resubmission records its reviewer notifications as
+   * undelivered (no reviewer group is configured).
+   */
+  notifications?: NotificationOutbox;
 }
 
 const SYSTEM_ACTOR = { principalId: "system", name: "System" } as const;
@@ -343,6 +356,7 @@ export function createMemoryOnboardingStore(config: MemoryOnboardingStoreConfig)
     actor: Pick<OnboardingActor, "principalId" | "name">,
     note = "",
     resubmission?: OnboardingResubmissionRecord,
+    notificationDelivery?: OnboardingDecision["notificationDelivery"],
   ) => {
     const at = now().toISOString();
     record.decisions.push({
@@ -354,10 +368,56 @@ export function createMemoryOnboardingStore(config: MemoryOnboardingStoreConfig)
       at,
       note,
       ...(resubmission ? { resubmission } : {}),
+      ...(notificationDelivery ? { notificationDelivery } : {}),
     });
     record.stage = to;
     record.stageEnteredAt = at;
     record.version += 1;
+  };
+
+  /**
+   * Write one reference-only notification per recipient for the decision
+   * just recorded (#101). The text shows at view time, read from that
+   * decision, only while the viewer can still open the request.
+   */
+  const notify = (
+    record: OnboardingRequestRecord,
+    kind: NotificationRecord["kind"],
+    stage: OnboardingReviewStage,
+    actor: Pick<OnboardingActor, "principalId" | "name">,
+    recipients: string[],
+    delivery: OnboardingDecision["notificationDelivery"],
+  ) => {
+    const index = record.decisions.length - 1;
+    const decision = record.decisions[index]!;
+    const sourceActionId = globalThis.crypto.randomUUID();
+    config.notifications?.enqueue(
+      {
+        kind,
+        stage,
+        sourceRecordId: record.id,
+        sourceActionId,
+        recipients,
+        actor: {
+          principalId: actor.principalId,
+          app: kind === "onboarding-send-back" ? "staff" : "tenant",
+        },
+        createdAt: decision.at,
+        delivery: delivery!,
+      },
+      async () => {
+        const visible = await store.get(record.id);
+        if (!visible) return null;
+        const source = record.decisions[index]!;
+        return onboardingNotificationSource(
+          kind,
+          stage,
+          record,
+          source.actorName,
+          kind === "onboarding-send-back" ? source.note : (source.resubmission?.answer ?? ""),
+        );
+      },
+    );
   };
 
   const store: OnboardingStore = {
@@ -446,11 +506,35 @@ export function createMemoryOnboardingStore(config: MemoryOnboardingStoreConfig)
         throw new Error("A rejection needs a reason for the data provider.");
       }
 
-      move(record, decision.type, to, reviewer, note);
+      const notification =
+        decision.type === "send-back"
+          ? config.notifications
+            ? await config.notifications.recipients(
+                { type: "person", principalId: record.providerId },
+                reviewer.principalId,
+              )
+            : await resolveNotificationRecipients(
+                { type: "person", principalId: record.providerId },
+                { reader: undefined },
+                { now: now(), actorPrincipalId: reviewer.principalId },
+              )
+          : undefined;
+      move(record, decision.type, to, reviewer, note, undefined, notification?.delivery);
       record.openSendBack =
         decision.type === "send-back"
           ? { from, questions: note, actorId: reviewer.principalId, at: record.stageEnteredAt }
           : null;
+      // The provider hears about a send-back, unless they sent it back themselves.
+      if (decision.type === "send-back" && notification) {
+        notify(
+          record,
+          "onboarding-send-back",
+          from,
+          reviewer,
+          notification.recipients,
+          notification.delivery,
+        );
+      }
       return view(record);
     },
 
@@ -520,6 +604,13 @@ export function createMemoryOnboardingStore(config: MemoryOnboardingStoreConfig)
         }
       }
       const note = resubmitNote(answer, record.intake, mergedIntake);
+      // Each current member of the reviewer group, from the snapshot, now (#101).
+      const reviewers = config.notifications
+        ? await config.notifications.reviewerRecipients(provider.principalId)
+        : await resolveReviewerRecipients(
+            { adminGroupId: undefined, reader: undefined },
+            { now: now(), actorPrincipalId: provider.principalId },
+          );
       // Back to the stage that sent it back, from the stored send-back (#221).
       const sentBackFrom = [...record.decisions].reverse().find(({ kind }) => kind === "send-back");
       const to = nextOnboardingStage(record.stage, {
@@ -535,8 +626,30 @@ export function createMemoryOnboardingStore(config: MemoryOnboardingStoreConfig)
       matches.set(record.id, nextMatches);
       record.ownerVerification = ownerVerificationOf(mergedIntake);
       record.title = mergedIntake.initiativeName;
-      move(record, "resubmit", to, provider, note, { answer, changes });
+      move(
+        record,
+        "resubmit",
+        to,
+        provider,
+        note,
+        {
+          answer,
+          changes,
+          reviewerNotification: reviewers.delivery,
+        },
+        reviewers.delivery,
+      );
       record.openSendBack = null;
+      if (isReviewStage(to) && reviewers.recipients.length > 0) {
+        notify(
+          record,
+          "onboarding-response",
+          to,
+          provider,
+          reviewers.recipients,
+          reviewers.delivery,
+        );
+      }
       return view(record);
     },
 

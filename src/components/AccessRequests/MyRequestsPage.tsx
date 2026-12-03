@@ -344,7 +344,7 @@ function YourRequests({
 const dangerBtn = {
   ...s.outlineBtn,
   color: "var(--theme-error-dark)",
-  borderColor: "var(--color-red-cool-30v)",
+  borderColor: "var(--border-danger)",
 };
 
 /** The step before a withdrawal: it ends the request, so say what that means first. */

@@ -139,7 +139,13 @@ function deltaStore(): DataStore {
 /** The Delta backend end to end, with the warehouse and API behind it for reads past the browser. */
 function deltaHarness() {
   const warehouse = createSqliteWarehouse({
-    files: ["store-schema.sql", "store-admin.sql", "store-teams.sql", "store-onboarding.sql"],
+    files: [
+      "store-schema.sql",
+      "store-admin.sql",
+      "store-teams.sql",
+      "store-onboarding.sql",
+      "store-notifications.sql",
+    ],
   });
   const names = createStoreNames("edp_test", "");
   const deps: DeltaApiDeps = {

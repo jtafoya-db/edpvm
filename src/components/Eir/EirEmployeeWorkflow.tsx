@@ -921,10 +921,10 @@ function EirEmployeeJourney({ ctx, chrome }: EirScreenProps) {
               style={{
                 marginTop: 18,
                 padding: "14px 18px",
-                border: "1px solid var(--color-blue-20v)",
+                border: "1px solid var(--border-info-tint)",
                 borderLeft: "4px solid var(--theme-primary)",
                 borderRadius: "var(--radius-md)",
-                background: "var(--color-blue-5v)",
+                background: "var(--surface-info-tint)",
                 fontSize: "var(--font-size-2xs)",
               }}
             >
@@ -973,7 +973,7 @@ function EirEmployeeJourney({ ctx, chrome }: EirScreenProps) {
                 marginTop: 18,
                 padding: "14px 18px",
                 borderLeft: "4px solid var(--theme-primary)",
-                background: "var(--color-blue-5v)",
+                background: "var(--surface-info-tint)",
                 fontSize: "var(--font-size-2xs)",
               }}
             >
@@ -1002,7 +1002,7 @@ function EirEmployeeJourney({ ctx, chrome }: EirScreenProps) {
                 marginTop: 18,
                 padding: "14px 18px",
                 borderLeft: "4px solid var(--theme-primary)",
-                background: "var(--color-blue-5v)",
+                background: "var(--surface-info-tint)",
                 fontSize: "var(--font-size-2xs)",
               }}
             >
@@ -1018,7 +1018,7 @@ function EirEmployeeJourney({ ctx, chrome }: EirScreenProps) {
                 marginTop: 18,
                 padding: "14px 18px",
                 borderLeft: "4px solid var(--theme-primary)",
-                background: "var(--color-blue-5v)",
+                background: "var(--surface-info-tint)",
                 fontSize: "var(--font-size-2xs)",
               }}
             >
@@ -1150,7 +1150,7 @@ function EirEmployeeJourney({ ctx, chrome }: EirScreenProps) {
               role="status"
               style={{
                 margin: "14px 0 0",
-                color: "var(--color-gray-cool-70)",
+                color: "var(--text-secondary)",
                 fontSize: "var(--font-size-2xs)",
               }}
             >
@@ -1227,7 +1227,7 @@ function EirEmployeeJourney({ ctx, chrome }: EirScreenProps) {
                     borderLeft: "4px solid var(--theme-warning)",
                     borderRadius: "var(--radius-md)",
                     background: "var(--theme-warning-lighter)",
-                    color: "var(--color-gray-cool-80)",
+                    color: "var(--text-notice)",
                   }}
                 >
                   <Icon name="warning" size={18} color="var(--theme-warning-darker)" />
@@ -1240,7 +1240,7 @@ function EirEmployeeJourney({ ctx, chrome }: EirScreenProps) {
               {evaluation && evaluation.outcome !== "pass" && !evaluationStale ? (
                 <div
                   role={evaluation.outcome === "blocking" ? "alert" : "status"}
-                  style={{ marginBottom: 16, color: "var(--color-gray-cool-80)" }}
+                  style={{ marginBottom: 16, color: "var(--text-notice)" }}
                 >
                   <strong>
                     {evaluation.outcome === "warning"
@@ -1350,12 +1350,12 @@ function EirEmployeeJourney({ ctx, chrome }: EirScreenProps) {
                   borderLeft: "4px solid var(--theme-warning)",
                   borderRadius: "var(--radius-md)",
                   background: "var(--theme-warning-lighter)",
-                  color: "var(--color-gray-cool-80)",
+                  color: "var(--text-notice)",
                   fontSize: "var(--font-size-2xs)",
                 }}
               >
-                <Icon name="warning" size={16} color="var(--color-gray-cool-80)" /> The form has
-                changed since you downloaded the PDF. Download and sign it again.
+                <Icon name="warning" size={16} color="var(--text-notice)" /> The form has changed
+                since you downloaded the PDF. Download and sign it again.
               </div>
             ) : null}
             <EirAnswers values={values} version={form.version} Icon={Icon} layout="list" />
@@ -1383,7 +1383,7 @@ function EirEmployeeJourney({ ctx, chrome }: EirScreenProps) {
                 padding: 16,
                 border: "1px solid var(--border-default)",
                 borderRadius: "var(--radius-md)",
-                background: "var(--color-gray-cool-1)",
+                background: "var(--surface-faint)",
               }}
             >
               <div style={{ fontWeight: 700, fontSize: "var(--font-size-2xs)" }}>

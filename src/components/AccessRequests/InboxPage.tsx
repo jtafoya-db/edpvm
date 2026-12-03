@@ -171,8 +171,8 @@ function Chip({
         borderRadius: "var(--radius-pill)",
         padding: "7px 15px",
         cursor: "pointer",
-        background: active ? "var(--color-blue-5v)" : "var(--surface-default)",
-        color: active ? "var(--theme-primary)" : "var(--color-gray-cool-70)",
+        background: active ? "var(--surface-selected)" : "var(--surface-default)",
+        color: active ? "var(--theme-primary)" : "var(--text-secondary)",
         fontFamily: "var(--font-sans)",
         fontSize: "var(--font-size-2xs)",
         fontWeight: active ? 700 : 500,
@@ -260,7 +260,7 @@ function OpenRequest({
   const dangerBtn = {
     ...s.outlineBtn,
     color: "var(--theme-error-dark)",
-    borderColor: "var(--color-red-cool-30v)",
+    borderColor: "var(--border-danger)",
   };
 
   useEffect(() => {

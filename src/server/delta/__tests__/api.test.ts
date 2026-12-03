@@ -1225,6 +1225,7 @@ describe("Delta API: reads", () => {
           "store-eir-definitions.sql",
           "store-privacy.sql",
           "store-onboarding.sql",
+          "store-notifications.sql",
         ],
       });
       warehouse.query(`
@@ -2031,6 +2032,8 @@ describe("Delta API: staff endpoints fail closed", () => {
       "initiatives/dataset-member-summaries", // dataset list plus aggregate member facts, no member emails
       "initiatives/datasets", // the shared catalogue: datasets and their owners
       "initiatives/initiatives", // the shared catalogue
+      "notifications/mine", // WHERE recipient_principal_id = the session's; tenant kinds only
+      "notifications/unread-count", // the same rows, counted
       "onboarding/mine", // WHERE provider_principal_id = the session's
       "onboarding/request", // provider or current-stage reviewer, otherwise not found
       "privacy/current", // active notice acknowledgment for the session

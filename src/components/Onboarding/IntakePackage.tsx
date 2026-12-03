@@ -56,7 +56,7 @@ function useDomainName(): (id: string) => string {
 
 const body: React.CSSProperties = {
   fontSize: "var(--font-size-2xs)",
-  color: "var(--color-gray-cool-70)",
+  color: "var(--text-secondary)",
   lineHeight: 1.55,
   margin: 0,
 };

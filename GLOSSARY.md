@@ -124,6 +124,10 @@ _Avoid_: Reject-with-questions, bounce, return
 The person's answer to a send-back, with the whole intake as they edited it: any answer, and datasets and owners added or removed. The request goes back to the review stage that sent it back, with a fresh SLA due date, and that reviewer sees the answer and what changed since the send-back.
 _Avoid_: Re-request, reapplication
 
+**Notification**:
+An in-app message telling one person that something happened on a request they're part of: a send-back, to the data provider, or a resubmission, to each member of the reviewer group. It points at the action and shows its text only while the person can still open the request. Never email or Teams.
+_Avoid_: Alert, message
+
 **Rejection**:
 A reviewer or dataset owner ending a request for good.
 _Avoid_: Denial, decline

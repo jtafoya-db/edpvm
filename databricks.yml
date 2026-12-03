@@ -447,6 +447,15 @@ resources:
             parameters:
               catalog_name: ${var.store_catalog}
               schema_prefix: ${var.store_schema_prefix}
+        # In-app notifications (#101). No counter; reads join the onboarding tables.
+        - task_key: create_notifications_tables
+          sql_task:
+            warehouse_id: ${var.sql_warehouse_id}
+            file:
+              path: resources/store-notifications.sql
+            parameters:
+              catalog_name: ${var.store_catalog}
+              schema_prefix: ${var.store_schema_prefix}
         # Initiatives, teams and the change list (#123). After admin: it seeds
         # its CL display counter into admin.display_counters.
         - task_key: create_teams_tables
@@ -496,6 +505,10 @@ resources:
               max_removals: ${var.membership_max_removals}
               require_service_principal: ${var.membership_require_service_principal}
               expected_principal: ${var.membership_job_sp}
+              # The EDP admin group, collected as the snapshot's one `admin`
+              # entry (#101): reviewer notifications fan out to its members.
+              # A job parameter, not an app env var: empty (dev) collects none.
+              admin_group_id: ${var.edp_admin_group_id}
           job_cluster_key: membership_snapshot_cluster
           libraries:
             - pypi:

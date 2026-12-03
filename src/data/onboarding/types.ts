@@ -13,6 +13,7 @@ import type {
   IntakeDatasetInput,
 } from "../../schema/types";
 import type { SlaStatus } from "../sla";
+import type { ReviewerNotificationDelivery } from "../notifications/types";
 
 /** The non-terminal stages, in order. Activation (after standup) is #89. */
 export type OnboardingStage = "submitted" | "business-roi-review" | "ccb" | "standup";
@@ -138,6 +139,8 @@ export interface OnboardingDecision {
   actorName: string;
   at: string;
   note: string;
+  /** Delivery outcome for the notification caused by this source action. */
+  notificationDelivery?: ReviewerNotificationDelivery;
   /** On a resubmission: the provider's answer and what it changed (#221). */
   resubmission?: OnboardingResubmissionRecord;
 }
@@ -160,6 +163,11 @@ export interface OnboardingIntakeChange {
 export interface OnboardingResubmissionRecord {
   answer: string;
   changes: OnboardingIntakeChange[];
+  /**
+   * Whether the reviewer group was sent in-app notifications (#101). Absent
+   * on resubmissions made before notifications existed.
+   */
+  reviewerNotification?: ReviewerNotificationDelivery;
 }
 
 /** The questions a reviewer sent back, open until the provider resubmits. */

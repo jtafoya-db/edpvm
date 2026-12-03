@@ -77,9 +77,9 @@ export function ChangeListScreen({ ctx, params, chrome: injected }: ScreenProps)
               <Pill
                 size="md"
                 icon="schedule"
-                bg="var(--color-blue-5v)"
+                bg="var(--surface-status-tint)"
                 fg="var(--theme-primary)"
-                bd="var(--color-blue-20v)"
+                bd="var(--border-status-tint)"
               >
                 {pending} pending
               </Pill>
@@ -206,7 +206,7 @@ function EntryRow({
     <tr
       style={{
         ...s.row,
-        ...(entry.supersededBy ? { background: "var(--color-gray-cool-2)" } : {}),
+        ...(entry.supersededBy ? { background: "var(--surface-subtle)" } : {}),
       }}
     >
       <td style={{ ...s.td, fontWeight: 700, whiteSpace: "nowrap" }}>{entry.id}</td>
@@ -222,7 +222,7 @@ function EntryRow({
           <div>
             <Pill
               icon={isPendingChange(entry) ? "schedule" : "info"}
-              bg="var(--color-blue-5v)"
+              bg="var(--surface-status-tint)"
               fg="var(--theme-primary)"
             >
               Requested
@@ -259,7 +259,7 @@ function EntryRow({
           ) : null}
           {entry.supersededBy ? (
             <div>
-              <Pill icon="block" bg="var(--color-gray-cool-10)" fg="var(--color-gray-cool-70)">
+              <Pill icon="block" bg="var(--surface-neutral-tint)" fg="var(--text-secondary)">
                 Superseded by {entry.supersededBy}
               </Pill>
               <div style={{ ...s.muted, marginTop: 4 }}>
@@ -276,7 +276,7 @@ function EntryRow({
               style={s.outlineBtn}
               aria-label={`Mark applied ${entry.id} unavailable: superseded by ${entry.supersededBy}`}
             >
-              <Icon name="block" size={16} color="var(--color-gray-cool-70)" />
+              <Icon name="block" size={16} color="var(--text-secondary)" />
               Mark applied unavailable
             </PendingActionButton>
           ) : null}

@@ -6,7 +6,7 @@ import { EDP_ADMIN_NAV_ITEM, isEdpStaff } from "../components/EdpAdmin/access";
 // App chrome: top navigation bar, global search, cart button, footer.
 const DSButton = ds("Button", "button");
 
-function TopNav({ route, go, prefetchRoute }) {
+function TopNav({ route, go, prefetchRoute, notifications }) {
   const D = getData();
   // MVP navigation: only the surfaces that are genuinely real. Discovery,
   // bundles, cart, requests and access are mock-backed and hidden (their
@@ -107,6 +107,8 @@ function TopNav({ route, go, prefetchRoute }) {
             marginLeft: "auto",
           }}
         >
+          {/* The notifications indicator (#101), passed in by the host. */}
+          {notifications ?? null}
           <button
             type="button"
             aria-label="Open your profile"
@@ -137,7 +139,7 @@ function TopNav({ route, go, prefetchRoute }) {
       <div
         style={{
           borderTop: "1px solid var(--border-default)",
-          background: "var(--color-gray-cool-1)",
+          background: "var(--surface-faint)",
           position: "relative",
         }}
       >
@@ -176,7 +178,7 @@ function TopNav({ route, go, prefetchRoute }) {
                   fontFamily: "var(--font-sans)",
                   fontSize: "var(--font-size-2xs)",
                   fontWeight: active ? 700 : 500,
-                  color: active ? "var(--theme-primary)" : "var(--color-gray-cool-70)",
+                  color: active ? "var(--theme-primary)" : "var(--text-secondary)",
                   textDecoration: "none",
                   borderBottom: active ? "3px solid var(--theme-primary)" : "3px solid transparent",
                   marginBottom: -1,
@@ -194,7 +196,7 @@ function TopNav({ route, go, prefetchRoute }) {
             inset: "0 0 0 auto",
             width: 28,
             pointerEvents: "none",
-            background: "linear-gradient(90deg, transparent, var(--color-gray-cool-1) 80%)",
+            background: "linear-gradient(90deg, transparent, var(--surface-faint) 80%)",
           }}
         />
       </div>
@@ -232,7 +234,7 @@ function AppFooter({ go }) {
               <div
                 style={{
                   fontSize: "var(--font-size-3xs)",
-                  color: "var(--color-blue-20v)",
+                  color: "var(--text-reverse-muted)",
                   marginTop: 2,
                 }}
               >
@@ -255,7 +257,7 @@ function AppFooter({ go }) {
               margin: "0 auto",
               padding: "14px 24px",
               fontSize: "var(--font-size-3xs)",
-              color: "var(--color-blue-20v)",
+              color: "var(--text-reverse-muted)",
               display: "flex",
               justifyContent: "space-between",
               flexWrap: "wrap",
@@ -282,7 +284,7 @@ function FooterCol({ h, items, go }) {
           fontSize: "var(--font-size-3xs)",
           letterSpacing: ".06em",
           textTransform: "uppercase",
-          color: "var(--color-blue-20v)",
+          color: "var(--text-reverse-muted)",
           marginBottom: 10,
         }}
       >
@@ -325,7 +327,7 @@ function FooterCol({ h, items, go }) {
 // Page container
 function Page({ children, bg }) {
   return (
-    <div style={{ background: bg || "var(--color-gray-cool-2)", minHeight: "70vh" }}>
+    <div style={{ background: bg || "var(--surface-subtle)", minHeight: "70vh" }}>
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "32px 24px 8px" }}>{children}</div>
     </div>
   );

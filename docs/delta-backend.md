@@ -96,8 +96,9 @@ table> WHERE id = <recordId>`, the response is built from the inserted
 Each app instance keeps a rebuildable, full in-memory snapshot of the app
 tables and views it reads: catalog/reference rows, initiatives, datasets,
 teams, onboarding requests and intake children, change-list entries, legacy
-access requests, EIR record/draft/submission metadata (not PDFs), admin reads
-and audit rows. Adding a new area means adding its tables to `SNAPSHOT_TABLES`
+access requests, EIR record/draft/submission metadata (not PDFs), in-app
+notifications and their reads (#101; references only, the text is joined from
+the onboarding actions), admin reads and audit rows. Adding a new area means adding its tables to `SNAPSHOT_TABLES`
 and a `snapshot` implementation beside the area's existing SQL read.
 
 Startup begins loading the snapshot in bulk and logs row counts, elapsed time

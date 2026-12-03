@@ -230,7 +230,7 @@ export function OwnerMatchingPanel({ request }: { request: OnboardingRequest }) 
           padding: 0,
           border: "1px solid var(--border-default)",
           borderRadius: "var(--radius-md)",
-          background: "var(--color-white, #fff)",
+          background: "var(--surface-default, #fff)",
         }}
       >
         {request.ownerMatches.map((owner, i) => {

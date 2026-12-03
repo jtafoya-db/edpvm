@@ -22,6 +22,8 @@ import {
   type OnboardingReviewerRole,
 } from "@/data";
 import { FeatureGate } from "@/features/FeatureGate";
+import { linkedItemId, useFocusLinkedItem } from "../Notifications/useFocusLinkedItem";
+import { UndeliveredReviewerNotice } from "../Notifications/UndeliveredReviewerNotice";
 import { RefreshButton } from "../RefreshButton";
 import { ChromeProvider, useChrome, type OnboardingChrome } from "./chrome";
 import { IntakePackage } from "./IntakePackage";
@@ -149,7 +151,12 @@ function InboxItem({
   };
 
   return (
-    <article ref={articleRef} aria-label={`${request.id} ${request.title}`}>
+    <article
+      ref={articleRef}
+      id={linkedItemId(request.id)}
+      tabIndex={-1}
+      aria-label={`${request.id} ${request.title}`}
+    >
       <Panel pad={0} style={{ overflow: "hidden" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "20px 24px" }}>
           <div style={iconSquare(tone.bg)}>
@@ -177,6 +184,9 @@ function InboxItem({
 
         <div style={{ padding: "0 24px 20px", display: "grid", gap: 16 }}>
           <ResubmissionResponse request={request} stage={STAGE_FOR_REVIEWER[role]} />
+          {pendingResubmission(request, STAGE_FOR_REVIEWER[role]) ? (
+            <UndeliveredReviewerNotice request={request} audience="reviewer" />
+          ) : null}
           <IntakePackage
             request={request}
             reviewerExport
@@ -194,7 +204,7 @@ function InboxItem({
         <div
           style={{
             borderTop: "1px solid var(--border-default)",
-            background: "var(--color-gray-cool-1)",
+            background: "var(--surface-faint)",
             padding: "16px 24px",
           }}
         >
@@ -361,10 +371,18 @@ function InboxItem({
   );
 }
 
-function InboxBody({ role }: { role: OnboardingReviewerRole }) {
+function InboxBody({
+  role,
+  focusId,
+}: {
+  role: OnboardingReviewerRole;
+  focusId?: string | undefined;
+}) {
   const user = useUser();
   const isMember = user.data?.onboardingReviewerRoles?.includes(role) ?? false;
   const inbox = useOnboardingInbox(role, isMember);
+  // A notification's link opens the inbox at its request (#101).
+  useFocusLinkedItem(focusId, Boolean(inbox.data));
   const [outcome, setOutcome] = React.useState("");
   const outcomeRef = React.useRef<HTMLDivElement>(null);
 
@@ -415,9 +433,11 @@ function InboxBody({ role }: { role: OnboardingReviewerRole }) {
 function InboxPage({
   role,
   go,
+  focusId,
 }: {
   role: OnboardingReviewerRole;
   go?: ((name: string) => void) | undefined;
+  focusId?: string | undefined;
 }) {
   const { Page, Pill } = useChrome();
   const stage = onboardingStageLabel(STAGE_FOR_REVIEWER[role]);
@@ -434,7 +454,7 @@ function InboxPage({
           </>
         }
         badge={
-          <Pill icon="group" bg="var(--color-blue-5v)" fg="var(--theme-primary)" size="lg">
+          <Pill icon="group" bg="var(--surface-status-tint)" fg="var(--theme-primary)" size="lg">
             {REVIEWER_LABEL[role]}
           </Pill>
         }
@@ -443,7 +463,7 @@ function InboxPage({
         <SessionStateNotice />
       </div>
       <FeatureGate id="onboarding-review">
-        <InboxBody role={role} />
+        <InboxBody role={role} focusId={focusId} />
       </FeatureGate>
     </Page>
   );
@@ -453,28 +473,31 @@ export function OnboardingInbox({
   role,
   go,
   chrome,
+  focusId,
 }: {
   role: OnboardingReviewerRole;
   go?: ((name: string) => void) | undefined;
   chrome?: Partial<OnboardingChrome> | undefined;
+  /** The request to open the inbox at: a notification's link (#101). */
+  focusId?: string | undefined;
 }) {
   return (
     <ChromeProvider chrome={chrome}>
-      <InboxPage role={role} go={go} />
+      <InboxPage role={role} go={go} focusId={focusId} />
     </ChromeProvider>
   );
 }
 
-/** Hash-route entry: `#review/business-office` or `#review/ccb`. */
+/** Hash-route entry: `#review/business-office` or `#review/ccb`, and `/<request id>` to open at one. */
 export function OnboardingInboxScreen({
   ctx,
   params,
   chrome,
 }: {
   ctx?: { go?: (name: string) => void };
-  params?: { id?: string };
+  params?: { id?: string; q?: string };
   chrome?: Partial<OnboardingChrome>;
 }) {
   const role: OnboardingReviewerRole = params?.id === "ccb" ? "ccb" : "business-office";
-  return <OnboardingInbox role={role} go={ctx?.go} chrome={chrome} />;
+  return <OnboardingInbox role={role} go={ctx?.go} chrome={chrome} focusId={params?.q} />;
 }

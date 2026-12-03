@@ -33,10 +33,10 @@ function pendingDisabledStyle(style: CSSProperties | undefined): CSSProperties {
   const linkLike = style?.background === "none" && style?.border === "none";
   return {
     ...style,
-    background: linkLike ? style?.background : "var(--color-gray-cool-20)",
-    border: linkLike ? style?.border : `${borderWidth} solid var(--color-gray-cool-40)`,
-    borderColor: linkLike ? style?.borderColor : "var(--color-gray-cool-40)",
-    color: linkLike ? "var(--theme-primary-darker)" : "var(--color-gray-cool-70)",
+    background: linkLike ? style?.background : "var(--surface-disabled)",
+    border: linkLike ? style?.border : `${borderWidth} solid var(--border-disabled)`,
+    borderColor: linkLike ? style?.borderColor : "var(--border-disabled)",
+    color: linkLike ? "var(--theme-primary-darker)" : "var(--text-secondary)",
     cursor: "not-allowed",
     boxShadow: "none",
     opacity: 1,

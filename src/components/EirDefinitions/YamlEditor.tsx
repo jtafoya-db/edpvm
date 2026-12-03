@@ -40,7 +40,7 @@ const lockedIf = (readOnly: boolean): Extension =>
 
 const theme = EditorView.theme({
   "&": {
-    border: "1px solid var(--color-gray-cool-50)",
+    border: "1px solid var(--border-emphasis)",
     borderRadius: "var(--radius-sm)",
     fontSize: "var(--font-size-2xs)",
     background: "var(--surface-default, #fff)",
@@ -52,7 +52,7 @@ const theme = EditorView.theme({
     minHeight: "420px",
     maxHeight: "640px",
   },
-  ".cm-gutters": { background: "var(--color-gray-cool-2, #f1f3f6)", border: "none" },
+  ".cm-gutters": { background: "var(--surface-subtle, #f1f3f6)", border: "none" },
 });
 
 /** 1-based line and column of the main selection's head. */

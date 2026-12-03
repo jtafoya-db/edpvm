@@ -23,7 +23,7 @@ export function AutomaticValidityNote({
         marginTop: 14,
         padding: "12px 16px",
         borderLeft: "4px solid var(--theme-primary)",
-        background: "var(--color-blue-5v)",
+        background: "var(--surface-info-tint)",
         fontSize: "var(--font-size-2xs)",
         display: "grid",
         gap: 6,

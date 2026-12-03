@@ -65,10 +65,50 @@ issue references.
 | shadcn tokens                                                   |          6 | Already have `.dark` values. Align them to the USWDS dark surfaces.      |
 
 The palette references split as follows: 218 in 41 live UI files, 81 in the 9
-gated mock screens, 34 in `admin.jsx` (mostly its gated operations tabs) and 36
+gated mock screens, 34 in `admin.jsx` (29 in its gated operations tabs, 5 in its live header) and 36
 in the vendored USWDS components. The most-used are `--color-gray-cool-70`
 (77), `--color-blue-5v` (60), `--color-gray-cool-2` (30), `--color-white` (24)
 and `--color-blue-20v` (21).
+
+**DM-2 (#352) moved the 218 live-UI references to semantic roles**, plus the
+5 in the live part of `admin.jsx` (see below). The live-UI line of the
+`inventory-tokens.py` headline now reads 0, and
+`src/design-system/semantic-tokens.test.ts` enforces it. The new roles sit in
+the USWDS theme layer, `tokens/colors.css`, under "App roles". Examples:
+`--surface-info-tint` for notes, `--surface-status-tint` for role and status
+badges, `--surface-selected`, `--text-secondary`, `--text-notice` and
+`--border-danger`. Each light value is the palette token its call sites used
+before, so light mode is unchanged.
+`src/design-system/light-colours.browser.test.tsx` checks that against
+computed colours captured from `main` on the six screens and the admin
+console. The real-app harness's light screenshots of `main` and the branch are
+byte-identical on all six screens:
+[`dm2-main--home.png`](dark-mode-spike/dm2-main--home.png) and
+[`dm2-branch--home.png`](dark-mode-spike/dm2-branch--home.png), and the same
+pair for `onboarding`, `eir`, `datasets`, `access-requests` and
+`onboarding-requests`. Where an existing role already had the same value and
+job, the call site uses it instead: `--surface-subtle`, `--surface-muted`,
+`--text-muted`, `--theme-primary-dark`, `--theme-warning` and
+`--theme-info-light(er)`.
+
+`admin.jsx` is split at its `// ---- Bundle mapping tab ----` comment. The
+part above it is live UI, counted with the rest: `AdminScreen`'s header,
+"Elevated access" pill and tab bar, and the Intake form editor tab. The six
+operations tabs below it are never rendered, because `AdminScreen` shows the
+admin-operations `FeatureGate` card instead. They're counted as "admin.jsx
+gated operations tabs" (29). The script fails if the boundary comment
+disappears, or if the live part names a function or constant defined below
+it. Also exempt and counted separately: the gated mock screens and the
+vendored USWDS components.
+
+The scripts now count any `--text-*`, `--surface-*`, `--border-*` or
+`--link-*` name as a semantic role, so the semantic total includes
+`--text-on-fill` and the DM-2 roles. `inventory-roles.py` now attributes each
+reference to the property or prop it's assigned to, including JSX props,
+both branches of a ternary, and `fg`/`bg`/`bd` keys. It finds more dual use
+than the original regex did. Every remaining case is a ladder token
+(`--theme-primary`, `--theme-success-light`) or in gated or vendored code. The
+repo test requires every DM-2 role to do exactly one job.
 
 **Single role is the key fact.** Of the 72 colour tokens consumed in inline
 styles, 69 are only ever a text colour or only ever a fill. That is why a token
@@ -100,6 +140,13 @@ paints `#1b1b1b`, which would be near-black text on a dark surface.
 `var(--theme-focus, #2491ff)` at `src/components/EirDefinitions/YamlEditor.tsx:48`
 always paints the fallback, which happens to work in both themes. Both go in
 DM-2.
+
+DM-2 fixed both. `store-provider.tsx` uses `--text-default` (`#1b1b1b`, the
+same colour), and `--theme-focus` is now defined in `tokens/colors.css` as
+`--color-blue-40v` (`#2491ff`, also the same). `inventory-undefined.py` now
+ends with a headline of app-relevant undefined tokens, and the repo test
+requires 0. It exempts `--radix-*`, which Radix UI sets on the element at
+runtime, and references inside the vendored USWDS sheets.
 
 Tailwind palette utilities (`bg-red-500` and similar) appear only as `bg-black/80` modal
 overlays in 4 shadcn primitives, which is fine in both themes. One trap for later: Tailwind v4's default

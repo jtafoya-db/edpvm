@@ -18,6 +18,11 @@ import {
   MyAccessRequestsScreen,
   RequestAccessScreen,
 } from "../components/AccessRequests";
+import {
+  NOTIFICATIONS_ROUTE,
+  NotificationsNavButton,
+  NotificationsScreen,
+} from "../components/Notifications";
 // App shell ported from the IRS Data Access Broker prototype.
 // Screens, primitives and the USWDS design system are registered on `window`
 // by the modules loaded in ./bootstrap.js before this component renders.
@@ -47,6 +52,7 @@ const SECTION = {
   "access-requests": "access-requests",
   "access-inbox": "access-requests",
   "request-access": "access-requests",
+  [NOTIFICATIONS_ROUTE.name]: NOTIFICATIONS_ROUTE.section,
 };
 
 // MVP gate: every mock-backed screen is hidden from nav (see chrome.jsx) and,
@@ -129,6 +135,8 @@ const EdpAdminMount = (props) => <EdpAdminScreen {...props} chrome={legacyChrome
 const AdminMount = (props) => (
   <IntakeEditorRoute {...props} Screen={window.AdminScreen} chrome={legacyChrome()} />
 );
+
+const NotificationsMount = (props) => <NotificationsScreen {...props} chrome={legacyChrome()} />;
 
 function App({ data, submitRequest: submitRequestProp }) {
   // All app state arrives from the data seam through TanStack Query (see
@@ -230,6 +238,8 @@ function App({ data, submitRequest: submitRequestProp }) {
     "access-requests": MyAccessRequestsScreen,
     "access-inbox": AccessInboxScreen,
     "request-access": RequestAccessScreen,
+    // In-app notifications (#101), reached from the top nav's indicator.
+    [NOTIFICATIONS_ROUTE.name]: NotificationsMount,
   };
   const Screen = screens[route.name];
   const gatedId = GATED_FEATURES[route.name];
@@ -242,6 +252,9 @@ function App({ data, submitRequest: submitRequestProp }) {
         go={go}
         cartCount={cart.length}
         prefetchRoute={prefetchRoute}
+        notifications={
+          <NotificationsNavButton go={go} active={section === NOTIFICATIONS_ROUTE.section} />
+        }
       />
       <main>
         {Screen ? (

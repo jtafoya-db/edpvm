@@ -32,7 +32,7 @@ function HomeScreen({ ctx }) {
             <h1 style={{ fontFamily: "var(--font-heading)", fontSize: "var(--font-size-3xl)", fontWeight: 700, lineHeight: 1.1, margin: "0 0 16px", letterSpacing: "-.01em" }}>
               Onboard new data into the Enterprise Data Platform.
             </h1>
-            <p style={{ fontSize: "var(--font-size-md)", lineHeight: 1.55, color: "var(--color-blue-20v)", margin: "0 0 28px", maxWidth: 620 }}>
+            <p style={{ fontSize: "var(--font-size-md)", lineHeight: 1.55, color: "var(--text-reverse-muted)", margin: "0 0 28px", maxWidth: 620 }}>
               The onboarding wizard walks a data product owner through the source and the business
               case, computes AI-assisted capacity sizing and ROI locally, and assembles the
               complete intake request from those inputs.
@@ -54,11 +54,11 @@ function HomeScreen({ ctx }) {
           {steps.map((s, i) => (
             <Panel key={s.t} style={{ position: "relative" }}>
               <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 12 }}>
-                <div style={{ width: 40, height: 40, borderRadius: "var(--radius-pill)", background: "var(--color-blue-5v)", color: "var(--theme-primary)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontFamily: "var(--font-sans)", fontSize: "var(--font-size-2xs)" }}>{i + 1}</div>
+                <div style={{ width: 40, height: 40, borderRadius: "var(--radius-pill)", background: "var(--surface-info-tint)", color: "var(--theme-primary)", display: "flex", alignItems: "center", justifyContent: "center", fontWeight: 700, fontFamily: "var(--font-sans)", fontSize: "var(--font-size-2xs)" }}>{i + 1}</div>
                 <AppIcon name={s.icon} size={22} color="var(--theme-primary)" />
               </div>
               <h3 style={{ fontFamily: "var(--font-sans)", fontSize: "var(--font-size-sm)", fontWeight: 700, margin: "0 0 5px" }}>{s.t}</h3>
-              <p style={{ fontSize: "var(--font-size-2xs)", color: "var(--color-gray-cool-70)", margin: 0, lineHeight: 1.45 }}>{s.d}</p>
+              <p style={{ fontSize: "var(--font-size-2xs)", color: "var(--text-secondary)", margin: 0, lineHeight: 1.45 }}>{s.d}</p>
             </Panel>
           ))}
         </div>
@@ -67,10 +67,10 @@ function HomeScreen({ ctx }) {
       <div style={{ maxWidth: 1240, margin: "0 auto", padding: "0 24px" }}>
         {/* primary CTA card */}
         <div style={{ margin: "48px 0" }}>
-          <Panel pad={32} style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap", justifyContent: "space-between", background: "var(--color-blue-5v)", borderColor: "var(--color-blue-20v)" }}>
+          <Panel pad={32} style={{ display: "flex", alignItems: "center", gap: 24, flexWrap: "wrap", justifyContent: "space-between", background: "var(--surface-info-tint)", borderColor: "var(--border-info-tint)" }}>
             <div style={{ maxWidth: 640 }}>
               <h2 style={{ fontFamily: "var(--font-heading)", fontSize: "var(--font-size-lg)", fontWeight: 700, margin: "0 0 8px" }}>Ready to onboard a dataset?</h2>
-              <p style={{ fontSize: "var(--font-size-2xs)", color: "var(--color-gray-cool-70)", margin: 0, lineHeight: 1.5 }}>
+              <p style={{ fontSize: "var(--font-size-2xs)", color: "var(--text-secondary)", margin: 0, lineHeight: 1.5 }}>
                 The wizard is the featured capability of this release. Discovery, access bundles,
                 the request cart and stage tracking are on the roadmap and will appear here as
                 they become real.
@@ -89,8 +89,8 @@ function HomeScreen({ ctx }) {
         {isAdmin && (
           <div style={{ marginBottom: 48 }}>
             <Panel hover onClick={() => go("admin")} style={{ display: "flex", alignItems: "center", gap: 16 }}>
-              <div style={{ width: 44, height: 44, borderRadius: "var(--radius-md)", background: "var(--color-violet-10v)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
-                <AppIcon name="tune" size={24} color="var(--color-violet-60v)" />
+              <div style={{ width: 44, height: 44, borderRadius: "var(--radius-md)", background: "var(--surface-accent-violet-tint)", display: "flex", alignItems: "center", justifyContent: "center", flexShrink: 0 }}>
+                <AppIcon name="tune" size={24} color="var(--text-accent-violet)" />
               </div>
               <div style={{ flex: 1, minWidth: 0 }}>
                 <div style={{ fontFamily: "var(--font-sans)", fontSize: "var(--font-size-sm)", fontWeight: 700, marginBottom: 2 }}>Admin · Intake form editor</div>

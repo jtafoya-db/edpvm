@@ -52,6 +52,7 @@ import {
   createDeltaEirFormSource,
 } from "../eir/definition/delta-repository";
 import { createDeltaPrivacyAcknowledgmentRepository } from "../privacy/delta-repository";
+import { createDeltaNotificationStore } from "../notifications/delta-repository";
 import type { GroupMembershipReader } from "../group-membership";
 import type { ManagerDirectory } from "../manager-directory";
 
@@ -677,5 +678,7 @@ export function createDeltaStore(config: DeltaStoreConfig = {}): DataStore {
     privacyAcknowledgments,
     ...access,
     onboarding,
+    // In-app notifications (#101): `notifications/*` on each app surface.
+    notifications: createDeltaNotificationStore({ transport: api }),
   };
 }

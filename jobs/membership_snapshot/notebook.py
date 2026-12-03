@@ -19,7 +19,7 @@ from pyspark.sql.types import StringType, StructField, StructType
 from reconcile import (
     ExistingMembership, Member, classify_member_reference, finalize_snapshot_run,
     process_groups, reconcile_group, require_expected_principal, retry,
-    validate_allowlist,
+    validate_allowlist, with_admin_group,
 )
 from monitor import validate_identifier
 
@@ -39,7 +39,7 @@ def literal(value):
 for name, default in (
     ("catalog", ""), ("schema", ""), ("allowlist_json", "[]"),
     ("max_removals", "10"), ("require_service_principal", "false"),
-    ("expected_principal", ""),
+    ("expected_principal", ""), ("admin_group_id", ""),
 ):
     dbutils.widgets.text(name, default)
 
@@ -48,6 +48,9 @@ schema = validate_identifier(dbutils.widgets.get("schema"), kind="schema")
 target = f"`{catalog}`.`{schema}`"
 allowlist = json.loads(dbutils.widgets.get("allowlist_json"))
 validate_allowlist(allowlist)
+# The EDP admin group (EDP_ADMIN_GROUP_ID), collected by default as the one
+# `admin` entry so reviewer notifications can fan out to its members (#101).
+allowlist = with_admin_group(allowlist, dbutils.widgets.get("admin_group_id"))
 groups_expected = [group["group_id"] for group in allowlist]
 max_removals = int(dbutils.widgets.get("max_removals"))
 required_value = dbutils.widgets.get("require_service_principal").lower()
@@ -99,7 +102,7 @@ def fetch_roster(cfg):
         except DatabricksError as error:
             complete = False
             unresolved.append(f"{cfg['group_id']}:Users/{ref.value}:{error}")
-    return users, skipped, group_messages, complete
+    return users, skipped, group_messages, complete, group.display_name
 
 # COMMAND ----------
 # DBTITLE 1,5. Reconcile and merge one group with fail-closed removals
@@ -110,7 +113,8 @@ member_schema = StructType([StructField(name, StringType(), True) for name in (
 
 
 def process_group(cfg):
-    users, skipped, group_messages, complete = fetch_roster(cfg)
+    users, skipped, group_messages, complete, display_name = fetch_roster(cfg)
+    group_name = (cfg.get("name_from_scim") and display_name) or cfg["group_name"]
     existing = spark.sql(
         f"SELECT user_id, removed_at IS NOT NULL removed "
         f"FROM {target}.group_members WHERE group_id={literal(cfg['group_id'])}"
@@ -128,8 +132,8 @@ def process_group(cfg):
         )
     rows = [
         Row(
-            group_name=cfg["group_name"], group_id=cfg["group_id"],
-            kind=cfg["kind"], domain=cfg["domain"],
+            group_name=group_name, group_id=cfg["group_id"],
+            kind=cfg["kind"], domain=cfg.get("domain"),
             dataset_tag=cfg.get("dataset_tag"), managed_by=cfg["managed_by"],
             user_id=user.user_id, email=user.email, display_name=user.display_name,
         ) for user in decision.upserts

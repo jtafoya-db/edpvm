@@ -51,7 +51,7 @@ export function StoreProvider({ store, children }: { store?: DataStore; children
             margin: "3rem auto",
             maxWidth: "44rem",
             padding: "0 1rem",
-            color: "var(--text-strong, #1b1b1b)",
+            color: "var(--text-default, #1b1b1b)",
           }}
         >
           <h1 style={{ fontSize: "1.5rem", marginBottom: "0.5rem" }}>

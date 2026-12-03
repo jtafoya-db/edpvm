@@ -169,7 +169,7 @@ export function SlaPill({ request }: { request: OnboardingRequest }) {
           ? "Approved — standup has no SLA yet"
           : "Closed — no SLA";
     return (
-      <Pill bg="var(--color-gray-5)" fg="var(--color-gray-cool-70)" size="lg">
+      <Pill bg="var(--surface-muted)" fg="var(--text-secondary)" size="lg">
         {label}
       </Pill>
     );
@@ -190,7 +190,7 @@ export function SlaPill({ request }: { request: OnboardingRequest }) {
 export function StagePill({ stage }: { stage: OnboardingRequestStage }) {
   const { Pill } = useChrome();
   return (
-    <Pill bg="var(--color-gray-5)" fg="var(--color-gray-cool-70)" size="lg">
+    <Pill bg="var(--surface-muted)" fg="var(--text-secondary)" size="lg">
       {onboardingStageLabel(stage)}
     </Pill>
   );
@@ -213,11 +213,11 @@ export function StageTrack({ request }: { request: OnboardingRequest }) {
 const code: React.CSSProperties = {
   fontFamily: "var(--font-mono)",
   fontSize: "var(--font-size-3xs)",
-  background: "var(--color-gray-cool-2)",
+  background: "var(--surface-subtle)",
   border: "1px solid var(--border-default)",
   borderRadius: "var(--radius-sm)",
   padding: "1px 6px",
-  color: "var(--color-gray-cool-70)",
+  color: "var(--text-secondary)",
 };
 
 /** A mono id/tag chip (the legacy MonoPath look). */
@@ -227,7 +227,7 @@ export function Mono({ children }: { children: React.ReactNode }) {
 
 const body: React.CSSProperties = {
   fontSize: "var(--font-size-2xs)",
-  color: "var(--color-gray-cool-70)",
+  color: "var(--text-secondary)",
   lineHeight: 1.55,
   margin: 0,
 };
@@ -248,14 +248,14 @@ const th: React.CSSProperties = {
   fontSize: "var(--font-size-3xs)",
   fontWeight: 700,
   color: "var(--text-muted)",
-  background: "var(--color-gray-cool-2)",
+  background: "var(--surface-subtle)",
   borderBottom: "1px solid var(--border-default)",
 };
 
 const td: React.CSSProperties = {
   padding: "8px 12px",
   fontSize: "var(--font-size-3xs)",
-  color: "var(--color-gray-cool-70)",
+  color: "var(--text-secondary)",
   borderBottom: "1px solid var(--border-default)",
   verticalAlign: "top",
 };
@@ -376,7 +376,7 @@ export function ResubmissionResponse({
               border: "1px solid var(--border-default)",
               borderRadius: "var(--radius-md)",
               overflow: "hidden",
-              background: "var(--color-white, #fff)",
+              background: "var(--surface-default, #fff)",
             }}
           >
             <table style={{ width: "100%", borderCollapse: "collapse" }}>

@@ -193,7 +193,11 @@ function YourRole({
   return (
     <span style={{ display: "inline-flex", gap: 6, flexWrap: "wrap" }}>
       {isOwner ? (
-        <Pill bg="var(--color-blue-5v)" fg="var(--theme-primary)" bd="var(--color-blue-20v)">
+        <Pill
+          bg="var(--surface-status-tint)"
+          fg="var(--theme-primary)"
+          bd="var(--border-status-tint)"
+        >
           Owner
         </Pill>
       ) : null}

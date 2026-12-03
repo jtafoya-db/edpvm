@@ -6,29 +6,29 @@ const Tag = ds("Tag", "span");
 
 // ---------- metadata maps ----------
 const CLASS_META = {
-  FTI: { label: "FTI", bg: "var(--color-red-cool-10v)", fg: "var(--theme-secondary-darker)", bd: "var(--color-red-cool-30v)", icon: "lock", help: "Federal Tax Information — FTI authorization required" },
-  PII: { label: "PII", bg: "var(--color-gold-5v)", fg: "var(--color-gold-70v)", bd: "var(--color-gold-20v)", icon: "lock", help: "Personally Identifiable Information" },
-  Internal: { label: "Internal", bg: "var(--color-blue-5v)", fg: "var(--color-blue-warm-70v)", bd: "var(--color-blue-20v)", icon: "shield", help: "Internal use only" },
+  FTI: { label: "FTI", bg: "var(--surface-secondary-tint)", fg: "var(--theme-secondary-darker)", bd: "var(--border-secondary-tint)", icon: "lock", help: "Federal Tax Information — FTI authorization required" },
+  PII: { label: "PII", bg: "var(--surface-warning-tint)", fg: "var(--text-on-warning-tint)", bd: "var(--theme-warning)", icon: "lock", help: "Personally Identifiable Information" },
+  Internal: { label: "Internal", bg: "var(--surface-info-tint)", fg: "var(--theme-primary-dark)", bd: "var(--border-info-tint)", icon: "shield", help: "Internal use only" },
   Public: { label: "Public", bg: "var(--theme-success-lighter)", fg: "var(--theme-success-darker)", bd: "var(--theme-success-light)", icon: "public", help: "Publicly releasable" },
 };
 function classMeta(c) { return CLASS_META[c] || CLASS_META.Internal; }
 
 const COMPONENT_META = {
   bears_role: { label: "BEARS role", icon: "key", color: "var(--theme-secondary-dark)" },
-  sailpoint_group: { label: "SailPoint group", icon: "group", color: "var(--color-violet-60v)" },
+  sailpoint_group: { label: "SailPoint group", icon: "group", color: "var(--text-accent-violet)" },
   dbx_workspace: { label: "Workspace membership", icon: "workspace", color: "var(--theme-primary)" },
   dbx_entitlement: { label: "Workspace entitlement", icon: "tune", color: "var(--theme-primary)" },
   dbx_group: { label: "Databricks group", icon: "group", color: "var(--theme-primary)" },
   uc_grant: { label: "Unity Catalog grant", icon: "shield", color: "var(--theme-info-darker)" },
-  external_system_access: { label: "External system", icon: "launch", color: "var(--color-gray-cool-60)" },
+  external_system_access: { label: "External system", icon: "launch", color: "var(--text-muted)" },
 };
 function componentMeta(t) { return COMPONENT_META[t] || COMPONENT_META.external_system_access; }
 
 const STATUS_META = {
   "Completed": { color: "var(--theme-success-darker)", bg: "var(--theme-success-lighter)", icon: "check_circle" },
-  "In progress": { color: "var(--color-blue-warm-70v)", bg: "var(--color-blue-5v)", icon: "schedule" },
+  "In progress": { color: "var(--theme-primary-dark)", bg: "var(--surface-status-tint)", icon: "schedule" },
   "Action needed": { color: "var(--theme-error-dark)", bg: "var(--theme-error-lighter)", icon: "warning" },
-  "Draft": { color: "var(--color-gray-cool-60)", bg: "var(--color-gray-5)", icon: "description" },
+  "Draft": { color: "var(--text-muted)", bg: "var(--surface-muted)", icon: "description" },
 };
 function statusMeta(s) { return STATUS_META[s] || STATUS_META.Draft; }
 
@@ -37,7 +37,7 @@ function Pill({ icon, children, bg, fg, bd, size = "sm", style }) {
   return (
     <span style={{
       display: "inline-flex", alignItems: "center", gap: 4,
-      background: bg || "var(--color-gray-5)", color: fg || "var(--text-default)",
+      background: bg || "var(--surface-muted)", color: fg || "var(--text-default)",
       border: `1px solid ${bd || "transparent"}`, borderRadius: "var(--radius-pill)",
       padding: size === "sm" ? "2px 9px" : "4px 12px",
       fontSize: size === "sm" ? "var(--font-size-3xs)" : "var(--font-size-2xs)",
@@ -67,8 +67,8 @@ function CertBadge({ status }) {
 function AITag({ children = "AI" }) {
   return (
     <span style={{
-      display: "inline-flex", alignItems: "center", gap: 4, background: "var(--color-cyan-5)",
-      color: "var(--theme-info-darker)", border: "1px solid var(--color-cyan-20)", borderRadius: "var(--radius-pill)",
+      display: "inline-flex", alignItems: "center", gap: 4, background: "var(--theme-info-lighter)",
+      color: "var(--theme-info-darker)", border: "1px solid var(--theme-info-light)", borderRadius: "var(--radius-pill)",
       padding: "2px 9px", fontSize: "var(--font-size-3xs)", fontWeight: 700, fontFamily: "var(--font-sans)", letterSpacing: ".02em",
     }}>
       <AppIcon name="sparkle" size={12} color="var(--theme-info-dark)" />{children}
@@ -87,11 +87,11 @@ function domainColor(d) {
 }
 function domainTint(d) {
   const map = {
-    primary: "var(--color-blue-5v)", "accent-cool": "var(--color-cyan-5)",
-    "accent-warm": "var(--color-orange-5v)", success: "var(--theme-success-lighter)",
-    secondary: "var(--color-red-cool-10v)",
+    primary: "var(--surface-info-tint)", "accent-cool": "var(--theme-info-lighter)",
+    "accent-warm": "var(--surface-accent-warm-tint)", success: "var(--theme-success-lighter)",
+    secondary: "var(--surface-secondary-tint)",
   };
-  return map[d && d.color] || "var(--color-blue-5v)";
+  return map[d && d.color] || "var(--surface-info-tint)";
 }
 
 // Section header used across pages
@@ -129,10 +129,10 @@ function Panel({ children, style, pad = 24, hover, onClick }) {
 // Asset type glyph in a tinted square
 function AssetGlyph({ type, size = 40 }) {
   const tints = {
-    table: ["var(--color-blue-5v)", "var(--theme-primary)"],
-    view: ["var(--color-cyan-5)", "var(--theme-info-dark)"],
-    dashboard: ["var(--color-orange-5v)", "var(--theme-accent-warm-dark)"],
-    genie: ["var(--color-violet-10v)", "var(--color-violet-60v)"],
+    table: ["var(--surface-info-tint)", "var(--theme-primary)"],
+    view: ["var(--theme-info-lighter)", "var(--theme-info-dark)"],
+    dashboard: ["var(--surface-accent-warm-tint)", "var(--theme-accent-warm-dark)"],
+    genie: ["var(--surface-accent-violet-tint)", "var(--text-accent-violet)"],
   };
   const [bg, fg] = tints[type] || tints.table;
   return (
@@ -144,7 +144,7 @@ function AssetGlyph({ type, size = 40 }) {
 
 // Mono path chip
 function MonoPath({ children, style }) {
-  return <code style={{ fontFamily: "var(--font-mono)", fontSize: "var(--font-size-3xs)", background: "var(--color-gray-cool-2)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-sm)", padding: "1px 6px", color: "var(--color-gray-cool-70)", ...style }}>{children}</code>;
+  return <code style={{ fontFamily: "var(--font-mono)", fontSize: "var(--font-size-3xs)", background: "var(--surface-subtle)", border: "1px solid var(--border-default)", borderRadius: "var(--radius-sm)", padding: "1px 6px", color: "var(--text-secondary)", ...style }}>{children}</code>;
 }
 
 // ---------- cards reused across pages ----------
@@ -167,13 +167,13 @@ function DatasetCard({ asset, onOpen, onAdd, inCart }) {
             </div>
           </div>
         </div>
-        <p style={{ fontSize: "var(--font-size-2xs)", color: "var(--color-gray-cool-70)", margin: "0 0 14px", lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{asset.description}</p>
+        <p style={{ fontSize: "var(--font-size-2xs)", color: "var(--text-secondary)", margin: "0 0 14px", lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{asset.description}</p>
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
           <ClassPill c={asset.classification} />
           <CertBadge status={asset.certification} />
         </div>
       </div>
-      <div style={{ borderTop: "1px solid var(--border-default)", padding: "12px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--color-gray-cool-1)" }}>
+      <div style={{ borderTop: "1px solid var(--border-default)", padding: "12px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface-faint)" }}>
         <button onClick={() => onOpen(asset.id)} style={linkBtn}>View details <AppIcon name="chevron_right" size={16} /></button>
         <button onClick={() => onAdd(asset)} disabled={inCart} style={inCart ? addedBtn : addBtn}>
           <AppIcon name={inCart ? "check" : "add"} size={15} color={inCart ? "var(--theme-success-darker)" : "var(--theme-primary)"} />
@@ -185,7 +185,7 @@ function DatasetCard({ asset, onOpen, onAdd, inCart }) {
 }
 
 const linkBtn = { display: "inline-flex", alignItems: "center", gap: 2, background: "none", border: "none", padding: 0, color: "var(--link-default)", fontFamily: "var(--font-sans)", fontSize: "var(--font-size-2xs)", fontWeight: 700, cursor: "pointer" };
-const addBtn = { display: "inline-flex", alignItems: "center", gap: 5, background: "var(--color-blue-5v)", border: "1px solid var(--color-blue-20v)", borderRadius: "var(--radius-md)", padding: "5px 12px", color: "var(--theme-primary)", fontFamily: "var(--font-sans)", fontSize: "var(--font-size-2xs)", fontWeight: 700, cursor: "pointer" };
+const addBtn = { display: "inline-flex", alignItems: "center", gap: 5, background: "var(--surface-info-tint)", border: "1px solid var(--border-info-tint)", borderRadius: "var(--radius-md)", padding: "5px 12px", color: "var(--theme-primary)", fontFamily: "var(--font-sans)", fontSize: "var(--font-size-2xs)", fontWeight: 700, cursor: "pointer" };
 const addedBtn = { ...addBtn, background: "var(--theme-success-lighter)", border: "1px solid var(--theme-success-light)", color: "var(--theme-success-darker)", cursor: "default" };
 
 function BundleCard({ bundle, onOpen, onAdd, inCart, compact }) {
@@ -193,7 +193,7 @@ function BundleCard({ bundle, onOpen, onAdd, inCart, compact }) {
     <Panel hover pad={0} style={{ display: "flex", flexDirection: "column", overflow: "hidden" }}>
       <div onClick={() => onOpen(bundle.id)} style={{ padding: 20, cursor: "pointer", flex: 1 }}>
         <div style={{ display: "flex", alignItems: "center", gap: 10, marginBottom: 10 }}>
-          <div style={{ width: 36, height: 36, borderRadius: "var(--radius-md)", background: "var(--color-blue-5v)", display: "flex", alignItems: "center", justifyContent: "center" }}>
+          <div style={{ width: 36, height: 36, borderRadius: "var(--radius-md)", background: "var(--surface-info-tint)", display: "flex", alignItems: "center", justifyContent: "center" }}>
             <AppIcon name="key" size={20} color="var(--theme-primary)" />
           </div>
           <div style={{ flex: 1, minWidth: 0 }}>
@@ -201,13 +201,13 @@ function BundleCard({ bundle, onOpen, onAdd, inCart, compact }) {
             <div style={{ fontSize: "var(--font-size-3xs)", color: "var(--text-muted)", marginTop: 2 }}>{bundle.persona}</div>
           </div>
         </div>
-        {!compact ? <p style={{ fontSize: "var(--font-size-2xs)", color: "var(--color-gray-cool-70)", margin: "0 0 14px", lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{bundle.description}</p> : null}
+        {!compact ? <p style={{ fontSize: "var(--font-size-2xs)", color: "var(--text-secondary)", margin: "0 0 14px", lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden" }}>{bundle.description}</p> : null}
         <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
-          <Pill icon="schedule" bg="var(--color-gray-5)" fg="var(--color-gray-cool-70)">{bundle.sla}</Pill>
-          {bundle.bearsRequired ? <Pill icon="key" bg="var(--color-red-cool-10v)" fg="var(--theme-secondary-darker)" bd="var(--color-red-cool-30v)">BEARS</Pill> : <Pill icon="check" bg="var(--theme-success-lighter)" fg="var(--theme-success-darker)">No BEARS</Pill>}
+          <Pill icon="schedule" bg="var(--surface-muted)" fg="var(--text-secondary)">{bundle.sla}</Pill>
+          {bundle.bearsRequired ? <Pill icon="key" bg="var(--surface-secondary-tint)" fg="var(--theme-secondary-darker)" bd="var(--border-secondary-tint)">BEARS</Pill> : <Pill icon="check" bg="var(--theme-success-lighter)" fg="var(--theme-success-darker)">No BEARS</Pill>}
         </div>
       </div>
-      <div style={{ borderTop: "1px solid var(--border-default)", padding: "12px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--color-gray-cool-1)" }}>
+      <div style={{ borderTop: "1px solid var(--border-default)", padding: "12px 20px", display: "flex", alignItems: "center", justifyContent: "space-between", background: "var(--surface-faint)" }}>
         <button onClick={() => onOpen(bundle.id)} style={linkBtn}>What's inside <AppIcon name="chevron_right" size={16} /></button>
         <button onClick={() => onAdd(bundle)} disabled={inCart} style={inCart ? addedBtn : addBtn}>
           <AppIcon name={inCart ? "check" : "add"} size={15} color={inCart ? "var(--theme-success-darker)" : "var(--theme-primary)"} />
@@ -235,7 +235,7 @@ function DomainCard({ domain, onOpen }) {
             <h3 style={{ fontFamily: "var(--font-sans)", fontSize: "var(--font-size-md)", fontWeight: 700, margin: 0 }}>{domain.name}</h3>
           </div>
         </div>
-        <p style={{ fontSize: "var(--font-size-2xs)", color: "var(--color-gray-cool-70)", margin: "0 0 16px", lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: 42 }}>{domain.description}</p>
+        <p style={{ fontSize: "var(--font-size-2xs)", color: "var(--text-secondary)", margin: "0 0 16px", lineHeight: 1.5, display: "-webkit-box", WebkitLineClamp: 2, WebkitBoxOrient: "vertical", overflow: "hidden", minHeight: 42 }}>{domain.description}</p>
         <div style={{ display: "flex", alignItems: "center", gap: 16, fontSize: "var(--font-size-2xs)", color: "var(--text-muted)", borderTop: "1px solid var(--border-default)", paddingTop: 12 }}>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><AppIcon name="table" size={15} color="var(--text-muted)" /><strong style={{ color: "var(--text-default)" }}>{dsCount}</strong> datasets</span>
           <span style={{ display: "inline-flex", alignItems: "center", gap: 5 }}><AppIcon name="key" size={15} color="var(--text-muted)" /><strong style={{ color: "var(--text-default)" }}>{bundleCount}</strong> bundles</span>

@@ -76,7 +76,12 @@ let keys = 0;
 
 beforeEach(() => {
   warehouse = createSqliteWarehouse({
-    files: ["store-admin.sql", "store-teams.sql", "store-onboarding.sql"],
+    files: [
+      "store-admin.sql",
+      "store-teams.sql",
+      "store-onboarding.sql",
+      "store-notifications.sql",
+    ],
   });
   attempts = [];
   scripted = [];

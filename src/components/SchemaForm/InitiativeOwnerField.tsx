@@ -54,7 +54,7 @@ function choiceStyle(selected: boolean): React.CSSProperties {
     boxSizing: "border-box",
     border: `1.5px solid ${selected ? "var(--theme-primary)" : "var(--border-strong)"}`,
     borderRadius: "var(--radius-md)",
-    background: selected ? "var(--color-blue-5v)" : "var(--surface-default)",
+    background: selected ? "var(--surface-selected)" : "var(--surface-default)",
     cursor: "pointer",
     minWidth: 0,
     width: "100%",
@@ -81,7 +81,7 @@ export function OwnerStatus({
         marginTop: 8,
         fontSize: "var(--font-size-3xs)",
         lineHeight: 1.45,
-        color: "var(--color-gray-cool-70)",
+        color: "var(--text-secondary)",
       }}
     >
       <Icon name={verified ? "verified" : "help"} size={16} color={fg} />

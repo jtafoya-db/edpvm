@@ -98,11 +98,13 @@
     "@tanstack/router-plugin": {
       "zod": "4.6.7"
     },
+    "cross-spawn": "7.1.2",
     "launch-editor": "2.14.2",
     "nitro": "$nitro",
     "shell-quote": "1.12.0",
     "rolldown": "1.2.12",
-    "undici": "7.30.1"
+    "undici": "7.30.1",
+    "ws": "8.23.1"
   },
   "private": true,
   "scripts": {

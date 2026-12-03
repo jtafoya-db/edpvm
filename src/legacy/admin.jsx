@@ -33,7 +33,7 @@ function AdminScreen({ ctx, params }) {
           <h1 style={{ fontFamily: "var(--font-heading)", fontSize: "var(--font-size-2xl)", fontWeight: 700, margin: "0 0 4px" }}>Admin console</h1>
           <p style={{ fontSize: "var(--font-size-2xs)", color: "var(--text-muted)", margin: 0 }}>Curate the mapping layer between IRS business metadata and Databricks technical entitlements.</p>
         </div>
-        <Pill icon="shield" bg="var(--color-violet-10v)" fg="var(--color-violet-60v)" bd="var(--color-violet-20v)" size="lg">Elevated access</Pill>
+        <Pill icon="shield" bg="var(--surface-accent-violet-tint)" fg="var(--text-accent-violet)" bd="var(--border-accent-violet-tint)" size="lg">Elevated access</Pill>
       </div>
 
       {/* tabs */}
@@ -44,8 +44,8 @@ function AdminScreen({ ctx, params }) {
             <button key={t.id} onClick={() => setTab(t.id)} style={{
               display: "inline-flex", alignItems: "center", gap: 7, background: "none", border: "none", padding: "11px 16px", cursor: "pointer",
               fontFamily: "var(--font-sans)", fontSize: "var(--font-size-2xs)", fontWeight: active ? 700 : 500,
-              color: active ? "var(--theme-primary)" : "var(--color-gray-cool-60)", borderBottom: active ? "3px solid var(--theme-primary)" : "3px solid transparent", marginBottom: -1,
-            }}><AppIcon name={t.icon} size={16} color={active ? "var(--theme-primary)" : "var(--color-gray-cool-60)"} /> {t.label}</button>
+              color: active ? "var(--theme-primary)" : "var(--text-muted)", borderBottom: active ? "3px solid var(--theme-primary)" : "3px solid transparent", marginBottom: -1,
+            }}><AppIcon name={t.icon} size={16} color={active ? "var(--theme-primary)" : "var(--text-muted)"} /> {t.label}</button>
           );
         })}
       </div>

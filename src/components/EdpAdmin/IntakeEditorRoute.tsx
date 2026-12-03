@@ -57,7 +57,7 @@ export function IntakeEditorRoute({
 
   return (
     <>
-      <div style={{ background: "var(--color-gray-cool-2)" }}>
+      <div style={{ background: "var(--surface-subtle)" }}>
         <div style={{ maxWidth: 1240, margin: "0 auto", padding: "16px 24px 0" }}>
           <a
             href={`#${EDP_ADMIN_ROUTE.name}/intake-editor`}

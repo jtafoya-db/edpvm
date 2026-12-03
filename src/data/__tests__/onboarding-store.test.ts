@@ -649,6 +649,8 @@ describe.each(ADAPTERS)("onboarding request contract ($label adapter)", ({ make 
       expect(resubmitted.decisions.at(-1)?.resubmission).toEqual({
         answer: "Clarified.",
         changes: [],
+        // No reviewer group is configured here, so none were notified (#101).
+        reviewerNotification: { status: "undelivered", reason: "no-admin-group" },
       });
     });
 

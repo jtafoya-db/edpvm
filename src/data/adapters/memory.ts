@@ -35,6 +35,8 @@ import {
 import { ACTIVE_PRIVACY_NOTICE } from "../privacy/notice";
 import type { PrivacyAcknowledgmentRepository } from "../privacy/repository";
 import { createMemoryGroupMembershipReader } from "../group-membership";
+import { createMemoryNotifications, type MemoryNotificationState } from "../notifications/memory";
+import type { ReviewerGroupSnapshot } from "../notifications/recipients";
 import type { ManagerDirectory } from "../manager-directory";
 
 /** Optional overrides for the dataset/change-list and onboarding repositories. Tests inject these. */
@@ -54,6 +56,13 @@ export interface MemoryStoreOptions extends AccessStoreOptions {
    */
   eirApproval?: EirApprovalConfig;
   privacyAcknowledgmentRepository?: PrivacyAcknowledgmentRepository;
+  /**
+   * The reviewer group's membership snapshot reviewer notifications fan out
+   * from (#101). Unset: no group, so they are recorded as undelivered.
+   */
+  reviewerGroup?: () => ReviewerGroupSnapshot;
+  /** The notifications' raw state, for tests that inspect what is stored. */
+  notificationState?: MemoryNotificationState;
 }
 
 /** Deep copy so store state and the seed are isolated from callers. */
@@ -207,8 +216,16 @@ export function createMemoryStore(
   const privacyAcknowledgments =
     options.privacyAcknowledgmentRepository ?? memoryPrivacyAcknowledgments;
 
+  const notifications = createMemoryNotifications({
+    currentUser: catalog.getUser,
+    now: options.now ?? (() => new Date()),
+    ...(options.reviewerGroup ? { reviewerGroup: options.reviewerGroup } : {}),
+    ...(options.notificationState ? { state: options.notificationState } : {}),
+  });
+
   // The onboarding repository resolves the signed-in user itself (never from the caller).
   const onboarding = createMemoryOnboardingStore({
+    notifications: notifications.outbox,
     currentUser: catalog.getUser,
     now: options.now ?? (() => new Date()),
     ...(options.slaConfig ? { slaConfig: options.slaConfig } : {}),
@@ -246,5 +263,6 @@ export function createMemoryStore(
     privacyAcknowledgments,
     ...access,
     onboarding,
+    notifications: notifications.store,
   };
 }

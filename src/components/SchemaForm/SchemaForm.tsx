@@ -248,7 +248,7 @@ function PatternCard({
         cursor: "pointer",
         padding: "13px 15px",
         borderRadius: "var(--radius-md)",
-        background: selected ? "var(--color-blue-5v)" : "var(--surface-default)",
+        background: selected ? "var(--surface-selected)" : "var(--surface-default)",
         border: selected ? "2px solid var(--theme-primary)" : "1.5px solid var(--border-strong)",
         font: "inherit",
       }}
@@ -256,7 +256,7 @@ function PatternCard({
       <Icon
         name={selected ? "check_circle" : "database"}
         size={19}
-        color={selected ? "var(--theme-primary)" : "var(--color-gray-cool-50)"}
+        color={selected ? "var(--theme-primary)" : "var(--text-subtle)"}
       />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span
@@ -274,7 +274,7 @@ function PatternCard({
               Approved
             </Pill>
           ) : (
-            <Pill bg="var(--color-orange-5v)" fg="var(--theme-accent-warm-darker)">
+            <Pill bg="var(--surface-accent-warm-tint)" fg="var(--theme-accent-warm-darker)">
               Consultation
             </Pill>
           )}
@@ -321,14 +321,14 @@ function LeverCard({
         padding: "12px 14px",
         borderRadius: "var(--radius-md)",
         font: "inherit",
-        background: selected ? "var(--color-blue-5v)" : "var(--surface-default)",
+        background: selected ? "var(--surface-selected)" : "var(--surface-default)",
         border: selected ? "2px solid var(--theme-primary)" : "1.5px solid var(--border-strong)",
       }}
     >
       <Icon
         name={selected ? "check_circle" : lever.icon}
         size={18}
-        color={selected ? "var(--theme-primary)" : "var(--color-gray-cool-50)"}
+        color={selected ? "var(--theme-primary)" : "var(--text-subtle)"}
       />
       <span style={{ flex: 1, minWidth: 0 }}>
         <span style={{ display: "block", fontSize: "var(--font-size-2xs)", fontWeight: 700 }}>
@@ -790,7 +790,7 @@ export function SchemaForm({
             }}
           >
             <Icon name="error" size={20} color="var(--theme-error-dark)" />
-            <div style={{ fontSize: "var(--font-size-2xs)", color: "var(--color-gray-cool-70)" }}>
+            <div style={{ fontSize: "var(--font-size-2xs)", color: "var(--text-secondary)" }}>
               <div style={{ fontWeight: 700, color: "var(--theme-error-darker)", marginBottom: 3 }}>
                 To continue:
               </div>
@@ -839,11 +839,11 @@ export function SchemaForm({
               ...outlineBtn,
               ...navTarget,
               border: "1px solid var(--border-strong)",
-              color: "var(--color-gray-cool-70)",
+              color: "var(--text-secondary)",
               ...(submitting ? { opacity: 0.6, cursor: "not-allowed" } : {}),
             }}
           >
-            <Icon name="arrow_back" size={16} color="var(--color-gray-cool-70)" />{" "}
+            <Icon name="arrow_back" size={16} color="var(--text-secondary)" />{" "}
             {step === 0 ? "Cancel" : "Back"}
           </button>
           {step < lastStep ? (

@@ -442,7 +442,7 @@ function ChoiceCard({
         <Icon
           name={selected ? "check_circle" : "group"}
           size={19}
-          color={selected ? "var(--theme-primary)" : "var(--color-gray-cool-50)"}
+          color={selected ? "var(--theme-primary)" : "var(--text-subtle)"}
         />
         <span style={{ fontSize: "var(--font-size-2xs)", fontWeight: 700 }}>{label}</span>
       </span>

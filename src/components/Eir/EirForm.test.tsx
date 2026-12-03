@@ -218,7 +218,7 @@ describe("EIR form 1.3 on screen", () => {
     const staleCopy = await screen.findByText(/pre-check is out of date because you edited/);
     expect(staleCopy).toHaveTextContent("Download PDF to sign checks the current draft again");
     expect(staleCopy.closest('[role="status"]')).toHaveStyle({
-      color: "var(--color-gray-cool-80)",
+      color: "var(--text-notice)",
       background: "var(--theme-warning-lighter)",
     });
   });

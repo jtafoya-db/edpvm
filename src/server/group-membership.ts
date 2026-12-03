@@ -32,7 +32,8 @@ interface MembershipRow {
   group_name: string;
   group_id: string;
   kind: GroupKind;
-  domain: string;
+  /** Null on the admin group's rows. */
+  domain: string | null;
   dataset_tag: string | null;
   managed_by: GroupManager;
   user_id: string;
@@ -56,7 +57,7 @@ function membership(row: MembershipRow) {
     groupName: row.group_name,
     groupId: row.group_id,
     kind: row.kind,
-    domain: row.domain,
+    domain: row.domain ?? "",
     ...(row.dataset_tag ? { datasetTag: row.dataset_tag } : {}),
     managedBy: row.managed_by,
     userId: row.user_id,

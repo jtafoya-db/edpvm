@@ -73,6 +73,22 @@ describe("provision_store job", () => {
   });
 });
 
+describe("membership_snapshot job: the EDP admin group (#101)", () => {
+  it("passes EDP_ADMIN_GROUP_ID's bundle variable to the job, so the admin group is collected", () => {
+    const bundle = load(readFileSync(join(ROOT, "databricks.yml"), "utf8")) as {
+      resources: {
+        jobs: {
+          membership_snapshot: {
+            tasks: { notebook_task: { base_parameters: Record<string, string> } }[];
+          };
+        };
+      };
+    };
+    const [task] = bundle.resources.jobs.membership_snapshot.tasks;
+    expect(task!.notebook_task.base_parameters["admin_group_id"]).toBe("${var.edp_admin_group_id}");
+  });
+});
+
 describe("eir_allow_self_validation (preview test mode, 2026-10-07)", () => {
   interface Bundle {
     variables: Record<string, { default?: string }>;
