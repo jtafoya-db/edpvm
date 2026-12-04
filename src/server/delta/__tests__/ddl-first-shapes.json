@@ -343,6 +343,35 @@
     "updated_by_principal_id",
     "last_action_id"
   ],
+  "notifications.notification_actions": [
+    "action_id",
+    "notification_id",
+    "action",
+    "record_version",
+    "actor_principal_id",
+    "actor_display",
+    "actor_app",
+    "occurred_at",
+    "idempotency_key",
+    "caused_by_action_id",
+    "note",
+    "payload",
+    "command",
+    "command_hash",
+    "expected_effects",
+    "result"
+  ],
+  "notifications.notifications": [
+    "id",
+    "recipient_principal_id",
+    "kind",
+    "stage",
+    "source_record_id",
+    "source_action_id",
+    "actor_principal_id",
+    "actor_app",
+    "created_at"
+  ],
   "onboarding.onboarding_intake_datasets": [
     "id",
     "onboarding_request_id",

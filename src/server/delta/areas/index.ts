@@ -7,6 +7,7 @@ import { registerAdminArea } from "./admin.ts";
 import { registerEirArea } from "./eir.ts";
 import { registerEirDefinitionsArea } from "./eir-definitions.ts";
 import { registerOnboardingArea } from "./onboarding.ts";
+import { registerNotificationsArea } from "./notifications.ts";
 import { registerPrivacyArea } from "./privacy.ts";
 import { registerReferenceArea } from "./reference.ts";
 import { registerRequestsArea } from "./requests.ts";
@@ -30,7 +31,8 @@ export function createAppRegistry(
   registerEirArea(registry);
   registerManagerDirectoryArea(registry, managerDirectory);
   registerEirDefinitionsArea(registry);
-  registerOnboardingArea(registry);
+  registerOnboardingArea(registry, membership ? { membership } : {});
+  registerNotificationsArea(registry);
   registerPrivacyArea(registry, notice);
   registerReferenceArea(registry);
   registerRequestsArea(registry);

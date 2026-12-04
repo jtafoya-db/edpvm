@@ -7,7 +7,7 @@ fam=collections.Counter(); names=collections.Counter(); perdir=collections.defau
 def family(n):
     if re.match(r"color-",n): return "palette (--color-*)"
     if re.match(r"theme-",n): return "semantic theme (--theme-*)"
-    if re.match(r"(text-(default|muted|reverse)|surface-|border-|link-)",n): return "semantic role (--surface/--text/--border/--link)"
+    if re.match(r"(text-|surface-|border-|link-)",n): return "semantic role (--surface/--text/--border/--link)"
     if re.match(r"(background|foreground|card|popover|primary|secondary|muted|accent|destructive|input|ring|chart|sidebar)\b",n): return "shadcn"
     if re.match(r"(shadow|focus)",n): return "shadow/focus"
     return "non-colour"
@@ -29,23 +29,37 @@ for n,v in names.most_common(25): print(v,n)
 MOCK={"browse","domain","dataset","bundle","bundles","search","cart","requests","access"}
 def status(f):
     if f=="src/uswds/design-system.js" or f.startswith("src/design-system/"): return "vendored USWDS"
-    if f=="src/legacy/admin.jsx": return "admin.jsx (mostly gated ops tabs)"
     if f.startswith("src/legacy/") and os.path.basename(f).rsplit(".",1)[0] in MOCK: return "gated mock screens"
     return "live UI"
 split=collections.Counter(); split_files=collections.defaultdict(set); fills=collections.Counter()
 # Include direct and conditional/ternary fills. Stop at the end of the style
 # property so a later property cannot be mistaken for the background value.
 fill_re=re.compile(r"""background(?:Color)?\s*:[^,}\n]*var\(--theme-primary\)""")
+# admin.jsx is split. Above ADMIN_BOUNDARY is live UI: AdminScreen (its
+# header, "Elevated access" pill and tab bar) and the Intake form editor tab.
+# From the boundary down are the six operations tabs, which AdminScreen never
+# renders (it shows the admin-operations FeatureGate card instead). The script
+# fails if the boundary moves away, or if the live part names anything defined
+# below it, so the exemption can't silently cover reachable code.
+ADMIN="src/legacy/admin.jsx"; ADMIN_BOUNDARY="// ---- Bundle mapping tab ----"
+def parts(f,s):
+    if f!=ADMIN: return [(status(f),s)]
+    if s.count(ADMIN_BOUNDARY)!=1: raise SystemExit(f"{ADMIN}: expected one {ADMIN_BOUNDARY!r} line")
+    live,gated=s.split(ADMIN_BOUNDARY)
+    below=set(re.findall(r"^(?:function|const|let)\s+([A-Za-z_$][\w$]*)",gated,re.M))
+    used=sorted(n for n in below if re.search(r"(?<![\w$.])"+re.escape(n)+r"(?![\w$])",live))
+    if used: raise SystemExit(f"{ADMIN}: live part uses names defined below the boundary: {used}")
+    return [("live UI",live),("admin.jsx gated operations tabs",gated)]
 for f in fs:
-    s=open(os.path.join(root,f),encoding="utf-8").read()
-    n=len(re.findall(r"var\(--color-",s)); g=status(f)
-    split[g]+=n
-    if n: split_files[g].add(f)
-    fills[g]+=len(fill_re.findall(s))
+    for g,s in parts(f,open(os.path.join(root,f),encoding="utf-8").read()):
+        n=len(re.findall(r"var\(--color-",s))
+        split[g]+=n
+        if n: split_files[g].add(f)
+        fills[g]+=len(fill_re.findall(s))
 sem=fam["semantic theme (--theme-*)"]+fam["semantic role (--surface/--text/--border/--link)"]
 print("\n== headline")
 print(f"semantic references (--theme-* + roles): {sem}")
 print(f"palette references: {fam['palette (--color-*)']}")
-for g in ("live UI","gated mock screens","admin.jsx (mostly gated ops tabs)","vendored USWDS"):
+for g in ("live UI","gated mock screens","admin.jsx gated operations tabs","vendored USWDS"):
     print(f"   {split[g]:4} in {len(split_files[g]):3} files  {g}")
 print("background: var(--theme-primary) fills:", dict(fills))

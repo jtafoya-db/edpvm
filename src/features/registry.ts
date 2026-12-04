@@ -93,6 +93,28 @@ export const FEATURES = {
     notes:
       "Business & ROI review and CCB inboxes for direct members of the EDP admin group, with SLA states. Requests are saved to Delta when the app uses the Delta backend; the local-development memory backend resets on reload.",
   },
+  "in-app-notifications": {
+    id: "in-app-notifications",
+    label: "In-app notifications: send-backs",
+    status: "live",
+    notes:
+      "A reviewer's send-back notifies the request's data provider in the app: a bell in the top nav with their unread count, and a list where opening a notification marks it read and goes to the request. The count re-reads every minute while the app is open; there's no email, Teams or push, and no preferences. Saved to Delta (notifications schema).",
+  },
+  "reviewer-response-notifications": {
+    id: "reviewer-response-notifications",
+    label: "In-app notifications: provider answers to reviewers",
+    status: "live",
+    notes:
+      "Depends on configuration. A provider's answer to a send-back notifies each current member of the EDP admin group only when the deployment sets EDP_ADMIN_GROUP_ID and the group membership snapshot has a fresh, complete run that collected that group (the job is scheduled in production and run by hand on a preview). Otherwise nobody is notified, the request's history says so to the provider and the reviewers, and the answer is in the review inbox as before. Proven in tests on both backends; the proof on a deployed preview is still to come.",
+  },
+  "eir-and-access-request-notifications": {
+    id: "eir-and-access-request-notifications",
+    label: "Notifications for EIR send-backs and access-request decisions",
+    status: "planned",
+    phase: 2,
+    notes:
+      "EIR send-backs (#85) and access-request decisions (#91) will be new notification kinds on the same tables. They aren't written yet.",
+  },
   "onboarding-request-status": {
     id: "onboarding-request-status",
     label: "My onboarding requests",

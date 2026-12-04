@@ -10,6 +10,7 @@ import {
   NEW_ONBOARDING_RECORD,
   intakeAnswers,
   isOnboardingTerminal,
+  isReviewStage,
   isSavingOnboardingRequest,
   onboardingRecord,
   onboardingStageLabel,
@@ -28,6 +29,8 @@ import { useRecordSave, useSave, useSavesUnder, type SaveView } from "@/data/opt
 import { FeatureGate } from "@/features/FeatureGate";
 import { loadSchema, type IntakeState } from "@/schema";
 import { SchemaForm, edpWidgets, type SchemaFormChrome } from "../SchemaForm";
+import { linkedItemId, useFocusLinkedItem } from "../Notifications/useFocusLinkedItem";
+import { UndeliveredReviewerNotice } from "../Notifications/UndeliveredReviewerNotice";
 import { FieldError } from "../SchemaForm/field-helpers";
 import { ChromeProvider, useChrome, type OnboardingChrome } from "./chrome";
 import { IntakePackage } from "./IntakePackage";
@@ -337,7 +340,11 @@ function RequestCard({ request }: { request: OnboardingRequest }) {
   const tone = requestTone(request);
 
   return (
-    <article aria-label={`${request.id} ${request.title}`}>
+    <article
+      id={linkedItemId(request.id)}
+      tabIndex={-1}
+      aria-label={`${request.id} ${request.title}`}
+    >
       <Panel pad={0} style={{ overflow: "hidden" }}>
         <div style={{ display: "flex", alignItems: "center", gap: 18, padding: "20px 24px" }}>
           <div style={iconSquare(tone.bg)}>
@@ -378,6 +385,9 @@ function RequestCard({ request }: { request: OnboardingRequest }) {
             </Notice>
           ) : null}
           <RejectionReason request={request} />
+          {isReviewStage(request.stage) ? (
+            <UndeliveredReviewerNotice request={request} audience="provider" />
+          ) : null}
           <SendBackAnswer
             request={request}
             answer={answer}
@@ -405,7 +415,7 @@ function RequestCard({ request }: { request: OnboardingRequest }) {
           <div
             style={{
               borderTop: "1px solid var(--border-default)",
-              background: "var(--color-gray-cool-1)",
+              background: "var(--surface-faint)",
               padding: "16px 24px",
               display: "flex",
               gap: 10,
@@ -487,9 +497,17 @@ function SavingRequestCard({ request }: { request: OnboardingRequest }) {
   );
 }
 
-function MyRequestsBody({ go }: { go?: ((name: string) => void) | undefined }) {
+function MyRequestsBody({
+  go,
+  focusId,
+}: {
+  go?: ((name: string) => void) | undefined;
+  focusId?: string | undefined;
+}) {
   const user = useUser();
   const requests = useMyOnboardingRequests();
+  // A notification's link opens the list at its request (#101).
+  useFocusLinkedItem(focusId, Boolean(requests.data));
 
   if (user.isError) {
     return <Notice tone="error">Could not resolve who you are: {user.error.message}</Notice>;
@@ -526,7 +544,13 @@ function MyRequestsBody({ go }: { go?: ((name: string) => void) | undefined }) {
   );
 }
 
-function MyRequestsPage({ go }: { go?: ((name: string) => void) | undefined }) {
+function MyRequestsPage({
+  go,
+  focusId,
+}: {
+  go?: ((name: string) => void) | undefined;
+  focusId?: string | undefined;
+}) {
   const { Page } = useChrome();
   return (
     <Page>
@@ -540,7 +564,7 @@ function MyRequestsPage({ go }: { go?: ((name: string) => void) | undefined }) {
         <SessionStateNotice />
       </div>
       <FeatureGate id="onboarding-request-status">
-        <MyRequestsBody go={go} />
+        <MyRequestsBody go={go} focusId={focusId} />
       </FeatureGate>
     </Page>
   );
@@ -549,24 +573,29 @@ function MyRequestsPage({ go }: { go?: ((name: string) => void) | undefined }) {
 export function MyOnboardingRequests({
   go,
   chrome,
+  focusId,
 }: {
   go?: ((name: string) => void) | undefined;
   chrome?: Partial<OnboardingChrome> | undefined;
+  /** The request to open the list at: a notification's link (#101). */
+  focusId?: string | undefined;
 }) {
   return (
     <ChromeProvider chrome={chrome}>
-      <MyRequestsPage go={go} />
+      <MyRequestsPage go={go} focusId={focusId} />
     </ChromeProvider>
   );
 }
 
-/** Hash-route entry: `#onboarding-requests`. */
+/** Hash-route entry: `#onboarding-requests`, and `/<request id>` to open at one. */
 export function MyOnboardingRequestsScreen({
   ctx,
+  params,
   chrome,
 }: {
   ctx?: { go?: (name: string) => void };
+  params?: { id?: string };
   chrome?: Partial<OnboardingChrome>;
 }) {
-  return <MyOnboardingRequests go={ctx?.go} chrome={chrome} />;
+  return <MyOnboardingRequests go={ctx?.go} chrome={chrome} focusId={params?.id} />;
 }

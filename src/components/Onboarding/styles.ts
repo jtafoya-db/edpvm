@@ -79,7 +79,7 @@ export const outlineBtn: React.CSSProperties = {
 export const dangerBtn: React.CSSProperties = {
   ...outlineBtn,
   color: "var(--theme-error-dark)",
-  borderColor: "var(--color-red-cool-30v)",
+  borderColor: "var(--border-danger)",
 };
 
 export const linkBtn: React.CSSProperties = {
@@ -118,8 +118,8 @@ export const TONE: Record<
   { bg: string; border: string; rule: string; fg: string; icon: string }
 > = {
   info: {
-    bg: "var(--color-blue-5v)",
-    border: "var(--color-blue-20v)",
+    bg: "var(--surface-info-tint)",
+    border: "var(--border-info-tint)",
     rule: "var(--theme-primary)",
     fg: "var(--theme-primary)",
     icon: "info",
@@ -159,7 +159,7 @@ export function banner(tone: Tone): React.CSSProperties {
     gap: 12,
     alignItems: "flex-start",
     fontSize: "var(--font-size-2xs)",
-    color: "var(--color-gray-cool-70)",
+    color: "var(--text-secondary)",
     lineHeight: 1.55,
   };
 }

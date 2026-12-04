@@ -19,7 +19,8 @@ type AdminChrome = OnboardingChrome & DatasetAccessChrome & EirScreenChrome;
 
 export interface EdpAdminScreenProps {
   ctx: { go: (name: string, params?: { id?: string }) => void };
-  params?: { id?: string };
+  /** `id` is the section; `q`, a request to open an inbox at (a notification's link, #101). */
+  params?: { id?: string; q?: string };
   chrome?: Partial<AdminChrome>;
 }
 
@@ -80,9 +81,19 @@ export function EdpAdminScreen({ ctx, params, chrome = {} }: EdpAdminScreenProps
 
   const body: Record<EdpAdminSectionId, () => ReactNode> = {
     "business-office": () => (
-      <OnboardingInboxScreen ctx={ctx} params={{ id: "business-office" }} chrome={embedded} />
+      <OnboardingInboxScreen
+        ctx={ctx}
+        params={{ id: "business-office", ...(params?.q ? { q: params.q } : {}) }}
+        chrome={embedded}
+      />
     ),
-    ccb: () => <OnboardingInboxScreen ctx={ctx} params={{ id: "ccb" }} chrome={embedded} />,
+    ccb: () => (
+      <OnboardingInboxScreen
+        ctx={ctx}
+        params={{ id: "ccb", ...(params?.q ? { q: params.q } : {}) }}
+        chrome={embedded}
+      />
+    ),
     eir: () => (
       <>
         <h1 style={h1}>EIR validation</h1>
@@ -150,7 +161,7 @@ export function EdpAdminScreen({ ctx, params, chrome = {} }: EdpAdminScreenProps
                 fontFamily: "var(--font-sans)",
                 fontSize: "var(--font-size-2xs)",
                 fontWeight: active ? 700 : 500,
-                color: active ? "var(--theme-primary)" : "var(--color-gray-cool-60)",
+                color: active ? "var(--theme-primary)" : "var(--text-muted)",
                 textDecoration: "none",
                 borderBottom: active ? "3px solid var(--theme-primary)" : "3px solid transparent",
                 marginBottom: -1,

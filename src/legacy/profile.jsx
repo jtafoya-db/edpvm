@@ -54,9 +54,9 @@ function DetailRow({ label, children, mono }) {
 // The identity-source marker: honest about real vs local-dev-fallback.
 function SourceBadge({ identity }) {
   const real = !identity.isDevFallback;
-  const bg = real ? "var(--theme-success-lighter)" : "var(--color-gold-5v)";
-  const fg = real ? "var(--theme-success-darker)" : "var(--color-gold-70v)";
-  const bd = real ? "var(--theme-success-light)" : "var(--color-gold-20v)";
+  const bg = real ? "var(--theme-success-lighter)" : "var(--surface-warning-tint)";
+  const fg = real ? "var(--theme-success-darker)" : "var(--text-on-warning-tint)";
+  const bd = real ? "var(--theme-success-light)" : "var(--theme-warning)";
   return (
     <span
       style={{
@@ -112,8 +112,8 @@ function NotConnectedCard({ section }) {
             display: "inline-flex",
             alignItems: "center",
             gap: 5,
-            background: "var(--color-gray-cool-2)",
-            color: "var(--color-gray-cool-70)",
+            background: "var(--surface-subtle)",
+            color: "var(--text-secondary)",
             border: "1px solid var(--border-default)",
             borderRadius: "var(--radius-pill)",
             padding: "4px 11px",
@@ -123,7 +123,7 @@ function NotConnectedCard({ section }) {
             textTransform: "uppercase",
           }}
         >
-          <AppIcon name="schedule" size={13} color="var(--color-gray-cool-70)" />
+          <AppIcon name="schedule" size={13} color="var(--text-secondary)" />
           {section.statusLabel}
         </span>
       </div>
@@ -131,7 +131,7 @@ function NotConnectedCard({ section }) {
         style={{
           margin: "10px 0 0",
           fontSize: "var(--font-size-2xs)",
-          color: "var(--color-gray-cool-70)",
+          color: "var(--text-secondary)",
           lineHeight: 1.5,
         }}
       >
@@ -203,17 +203,17 @@ function ProfileScreen({ ctx }) {
               display: "flex",
               gap: 9,
               alignItems: "flex-start",
-              background: "var(--color-gold-5v)",
-              border: "1px solid var(--color-gold-20v)",
+              background: "var(--surface-warning-tint)",
+              border: "1px solid var(--theme-warning)",
               borderRadius: "var(--radius-md)",
               padding: "12px 14px",
             }}
           >
-            <AppIcon name="info" size={17} color="var(--color-gold-70v)" />
+            <AppIcon name="info" size={17} color="var(--text-on-warning-tint)" />
             <div
               style={{
                 fontSize: "var(--font-size-2xs)",
-                color: "var(--color-gold-70v)",
+                color: "var(--text-on-warning-tint)",
                 lineHeight: 1.5,
               }}
             >
@@ -262,10 +262,10 @@ function ProfileScreen({ ctx }) {
                   alignItems: "center",
                   gap: 5,
                   background: admin.isAdmin
-                    ? "var(--color-violet-10v)"
-                    : "var(--color-gray-cool-2)",
-                  color: admin.isAdmin ? "var(--color-violet-60v)" : "var(--color-gray-cool-70)",
-                  border: `1px solid ${admin.isAdmin ? "var(--color-violet-60v)" : "var(--border-default)"}`,
+                    ? "var(--surface-accent-violet-tint)"
+                    : "var(--surface-subtle)",
+                  color: admin.isAdmin ? "var(--text-accent-violet)" : "var(--text-secondary)",
+                  border: `1px solid ${admin.isAdmin ? "var(--border-accent-violet)" : "var(--border-default)"}`,
                   borderRadius: "var(--radius-pill)",
                   padding: "3px 11px",
                   fontSize: "var(--font-size-3xs)",
@@ -275,7 +275,7 @@ function ProfileScreen({ ctx }) {
                 <AppIcon
                   name={admin.isAdmin ? "shield" : "person"}
                   size={13}
-                  color={admin.isAdmin ? "var(--color-violet-60v)" : "var(--color-gray-cool-70)"}
+                  color={admin.isAdmin ? "var(--text-accent-violet)" : "var(--text-secondary)"}
                 />
                 {admin.roleLabel}
               </span>
@@ -309,9 +309,9 @@ function ProfileScreen({ ctx }) {
                       display: "inline-flex",
                       alignItems: "center",
                       gap: 5,
-                      background: "var(--color-blue-5v)",
+                      background: "var(--surface-info-tint)",
                       color: "var(--theme-primary)",
-                      border: "1px solid var(--color-blue-20v)",
+                      border: "1px solid var(--border-info-tint)",
                       borderRadius: "var(--radius-pill)",
                       padding: "3px 11px",
                       fontSize: "var(--font-size-3xs)",

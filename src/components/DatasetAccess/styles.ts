@@ -92,7 +92,7 @@ export const linkBtn: CSSProperties = {
 
 export const table: CSSProperties = { width: "100%", borderCollapse: "collapse" };
 
-export const headRow: CSSProperties = { background: "var(--color-gray-cool-2)" };
+export const headRow: CSSProperties = { background: "var(--surface-subtle)" };
 
 export const th: CSSProperties = {
   textAlign: "left",
@@ -121,11 +121,11 @@ export const muted: CSSProperties = {
 export const mono: CSSProperties = {
   fontFamily: "var(--font-mono)",
   fontSize: "var(--font-size-3xs)",
-  background: "var(--color-gray-cool-2)",
+  background: "var(--surface-subtle)",
   border: "1px solid var(--border-default)",
   borderRadius: "var(--radius-sm)",
   padding: "1px 6px",
-  color: "var(--color-gray-cool-70)",
+  color: "var(--text-secondary)",
   // Ids and group names are read as a unit; never break them mid-name.
   whiteSpace: "nowrap",
 };
@@ -180,7 +180,7 @@ export function roleCard(selected: boolean): CSSProperties {
     cursor: "pointer",
     padding: "13px 15px",
     borderRadius: "var(--radius-md)",
-    background: selected ? "var(--color-blue-5v)" : "var(--surface-default)",
+    background: selected ? "var(--surface-selected)" : "var(--surface-default)",
     border: selected ? "2px solid var(--theme-primary)" : "1.5px solid var(--border-strong)",
     font: "inherit",
     color: "var(--text-default)",
@@ -197,8 +197,8 @@ export const cardGrants: CSSProperties = {
 
 /** The confirmation summary: a tinted box like the cart's review panel. */
 export const summaryBox: CSSProperties = {
-  background: "var(--color-blue-5v)",
-  border: "1px solid var(--color-blue-20v)",
+  background: "var(--surface-info-tint)",
+  border: "1px solid var(--border-info-tint)",
   borderRadius: "var(--radius-md)",
   padding: "16px 20px",
 };

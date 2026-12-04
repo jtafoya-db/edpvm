@@ -23,7 +23,7 @@
  * | dataset catalog | `datasets` (list, detail)                                                  | 5 min     | 30 min | Owners and descriptions. Team writes invalidate them, so your own change shows at once.              |
  * | team            | `datasets/list/member-summary`, `datasets/members`, `datasets/team-events` | 60 s      | 10 min | Team membership facts that co-owners edit. Your own writes invalidate them.                          |
  * | own records     | `eir/person`, `requests`, `status`, `access-requests/mine`, `onboarding/*` | 30 s      | 10 min | Yours, but staff act on them; short so their decision shows soon.                                    |
- * | inbox           | `eir/inbox`, `requests/pipeline`, `access-requests/inbox`, `change-list`   | 15 s      | 10 min | Work queues others add to. Short, plus a Refresh button on each inbox and the change list.           |
+ * | inbox           | `eir/inbox`, `requests/pipeline`, `access-requests/inbox`, `change-list`, `notifications` | 15 s      | 10 min | Work queues others add to. Short, plus a Refresh button on each inbox and the change list.           |
  *
  * `staleTime: Infinity` stays only on `access-requests/settings` and
  * `datasets/role-descriptions` (set in their hooks): they're checked-in
@@ -96,6 +96,7 @@ export const FRESHNESS_POLICY: readonly FreshnessRule[] = [
   rule("own records", ["onboarding", "detail"]),
   rule("inbox", ["onboarding", "inbox"]),
   rule("inbox", ["change-list"]),
+  rule("inbox", ["notifications"]),
 ];
 
 const startsWith = (key: QueryKey, prefix: QueryKey) =>

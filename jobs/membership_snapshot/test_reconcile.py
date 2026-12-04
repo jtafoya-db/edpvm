@@ -2,7 +2,7 @@ import unittest
 from reconcile import (
     ExistingMembership, Member, classify_member_reference, reconcile_group, retry,
     finalize_snapshot_run, process_groups, require_expected_principal,
-    snapshot_run_status, validate_allowlist,
+    snapshot_run_status, validate_allowlist, with_admin_group,
 )
 
 def member(user_id: str) -> Member:
@@ -113,6 +113,39 @@ class ReconcileGroupTest(unittest.TestCase):
             validate_allowlist([{k: v for k, v in base.items() if k != "account_group"}])
         with self.assertRaisesRegex(ValueError, "account_group"):
             validate_allowlist([dict(base, account_group=False)])
+    def test_allowlist_accepts_one_admin_entry_without_domain(self):
+        admin = {"group_id": "g-admin", "group_name": "edp-admins", "kind": "admin",
+                 "managed_by": "scim"}
+        validate_allowlist([admin])  # no domain, dataset tag or account_group needed
+        with self.assertRaisesRegex(ValueError, "one allowlist entry"):
+            validate_allowlist([admin, dict(admin, group_id="g-other")])
+        with self.assertRaisesRegex(ValueError, "no domain"):
+            validate_allowlist([dict(admin, domain="edp")])
+        with self.assertRaisesRegex(ValueError, "Invalid allowlist entry"):
+            validate_allowlist([dict(admin, kind="directory")])
+    def test_admin_group_is_added_by_default_when_its_id_is_set(self):
+        domain = {"group_id": "g1", "group_name": "Group", "kind": "domain",
+                  "domain": "domain-a", "managed_by": "manual", "account_group": True}
+        self.assertEqual(with_admin_group([domain], ""), [domain])
+        self.assertEqual(with_admin_group([domain], "  "), [domain])
+        added = with_admin_group([domain], " g-admin ")
+        self.assertEqual(added, [domain, {
+            "group_id": "g-admin", "group_name": "EDP admin group", "kind": "admin",
+            "managed_by": "manual", "name_from_scim": True,
+        }])
+        self.assertEqual(with_admin_group([], "g-admin")[0]["kind"], "admin")
+    def test_an_explicit_admin_entry_must_be_the_configured_admin_group(self):
+        admin = {"group_id": "g-admin", "group_name": "edp-admins", "kind": "admin",
+                 "managed_by": "scim"}
+        self.assertEqual(with_admin_group([admin], "g-admin"), [admin])
+        with self.assertRaisesRegex(ValueError, "Only the EDP admin group"):
+            with_admin_group([admin], "g-elsewhere")
+        with self.assertRaisesRegex(ValueError, "needs admin_group_id"):
+            with_admin_group([admin], "")
+        disguised = {"group_id": "g-admin", "group_name": "edp-admins", "kind": "domain",
+                     "domain": "edp", "managed_by": "scim", "account_group": True}
+        with self.assertRaisesRegex(ValueError, "must be kind admin"):
+            with_admin_group([disguised], "g-admin")
     def test_production_identity_guard_reads_user_name_from_sdk_shaped_client(self):
         class Identity:
             def __init__(self, user_name):

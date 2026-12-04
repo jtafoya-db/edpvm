@@ -171,7 +171,7 @@ export function EirForm({
                         : "var(--border-strong)"
                   }`,
                   borderRadius: "var(--radius-md)",
-                  background: checked ? "var(--color-blue-5v)" : "var(--surface-default)",
+                  background: checked ? "var(--surface-selected)" : "var(--surface-default)",
                   fontSize: "var(--font-size-sm)",
                   fontWeight: checked ? 700 : 400,
                   cursor: "pointer",
@@ -339,7 +339,7 @@ export function EirForm({
             margin: "6px 0 8px",
             maxWidth: COLUMN,
             fontSize: "var(--font-size-2xs)",
-            color: "var(--color-gray-cool-70)",
+            color: "var(--text-secondary)",
             lineHeight: 1.55,
           }}
         >
@@ -378,7 +378,7 @@ export function EirForm({
             borderRadius: "var(--radius-md)",
             background: "var(--theme-error-lighter)",
             fontSize: "var(--font-size-2xs)",
-            color: "var(--color-gray-cool-70)",
+            color: "var(--text-secondary)",
           }}
         >
           <Icon name="error" size={20} color="var(--theme-error-dark)" />
@@ -426,7 +426,7 @@ export function EirForm({
                 margin: "14px 0 16px",
                 padding: "16px 20px",
                 borderRadius: "var(--radius-md)",
-                background: "var(--color-gray-cool-2)",
+                background: "var(--surface-subtle)",
                 fontSize: "var(--font-size-sm)",
                 lineHeight: 1.65,
                 color: "var(--text-default)",

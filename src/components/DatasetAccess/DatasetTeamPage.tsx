@@ -182,7 +182,7 @@ function Team({
             style={{ display: "flex", alignItems: "center", gap: 8, marginTop: 8 }}
           >
             <span style={s.muted}>Your role</span>
-            <Pill bg="var(--color-blue-5v)" fg="var(--theme-primary-dark)">
+            <Pill bg="var(--surface-status-tint)" fg="var(--theme-primary-dark)">
               {viewerRole(dataset, members, viewer, isOwner, roles)}
             </Pill>
           </div>

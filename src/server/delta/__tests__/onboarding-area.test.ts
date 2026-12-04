@@ -1308,6 +1308,8 @@ describe("Delta onboarding lifecycle at the public seam", () => {
         { field: "Dataset 1 dataset tag", before: "case_signals", after: "case_signals_gold" },
         { field: "Workspace isolation", before: "shared", after: "dedicated" },
       ],
+      notificationDelivery: { status: "undelivered", reason: "no-admin-group" },
+      reviewerNotification: { status: "undelivered", reason: "no-admin-group" },
     });
     // #215's tag-change note is unchanged.
     expect(lead!["note"]).toBe("Retagged. Dataset tag changed: case_signals -> case_signals_gold.");

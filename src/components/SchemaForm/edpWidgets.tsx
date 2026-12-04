@@ -74,10 +74,10 @@ function derive(ctx: SchemaFormWidgetCtx): Derived {
 const noteBox: React.CSSProperties = {
   marginTop: 18,
   padding: "12px 16px",
-  background: "var(--color-blue-5v)",
+  background: "var(--surface-info-tint)",
   borderRadius: "var(--radius-md)",
   fontSize: "var(--font-size-2xs)",
-  color: "var(--color-blue-warm-70v)",
+  color: "var(--theme-primary-dark)",
   display: "flex",
   gap: 10,
   alignItems: "center",
@@ -190,7 +190,7 @@ const ArchitectureNote: WidgetComponent = ({ ctx }) => {
         needsConsult
           ? {
               ...noteBox,
-              background: "var(--color-orange-5v)",
+              background: "var(--surface-accent-warm-tint)",
               color: "var(--theme-accent-warm-darker)",
             }
           : {
@@ -226,7 +226,7 @@ const DeliveryNote: WidgetComponent = ({ ctx }) => {
     <div
       style={
         engDef.platform
-          ? { ...noteBox, background: "var(--color-blue-5v)", color: "var(--theme-primary)" }
+          ? { ...noteBox, background: "var(--surface-info-tint)", color: "var(--theme-primary)" }
           : {
               ...noteBox,
               background: "var(--theme-success-lighter)",
@@ -329,7 +329,7 @@ const SizingEstimator: WidgetComponent = ({ ctx }) => {
         >
           <div
             style={{
-              background: "var(--color-gray-cool-2)",
+              background: "var(--surface-subtle)",
               borderBottom: "1px solid var(--border-default)",
               padding: "12px 18px",
               display: "flex",
@@ -342,7 +342,7 @@ const SizingEstimator: WidgetComponent = ({ ctx }) => {
               Preliminary capacity estimate — {sizing.tier}
             </strong>
             <span style={{ marginLeft: "auto" }}>
-              <ctx.Pill bg="var(--color-blue-5v)" fg="var(--theme-primary)">
+              <ctx.Pill bg="var(--surface-info-tint)" fg="var(--theme-primary)">
                 EDP staff will revalidate
               </ctx.Pill>
             </span>
@@ -547,7 +547,7 @@ const ReviewSummary: WidgetComponent = ({ ctx }) => {
           justifyContent: "center",
           marginTop: 20,
           padding: "14px 24px",
-          background: "var(--color-gray-cool-1)",
+          background: "var(--surface-faint)",
           borderRadius: "var(--radius-md)",
           border: "1px solid var(--border-default)",
         }}
@@ -617,7 +617,7 @@ const ComputePolicyOverview: WidgetComponent = ({ ctx }) => {
         <ctx.Icon name="tune" size={18} color="var(--theme-primary)" />
         <strong style={{ fontSize: "var(--font-size-2xs)" }}>{policy.title}</strong>
         <span style={{ marginLeft: "auto" }}>
-          <ctx.Pill bg="var(--color-gray-5)" fg="var(--color-gray-cool-70)">
+          <ctx.Pill bg="var(--surface-muted)" fg="var(--text-secondary)">
             Overview only
           </ctx.Pill>
         </span>

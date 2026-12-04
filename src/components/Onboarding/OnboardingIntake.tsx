@@ -161,7 +161,7 @@ function IntakePage({
               display: "inline-flex",
               alignItems: "center",
               gap: 8,
-              background: "var(--color-orange-5v)",
+              background: "var(--surface-accent-warm-tint)",
               color: "var(--theme-accent-warm-darker)",
               borderRadius: "var(--radius-pill)",
               padding: "5px 14px",
@@ -176,7 +176,7 @@ function IntakePage({
           <p
             style={{
               fontSize: "var(--font-size-sm)",
-              color: "var(--color-gray-cool-70)",
+              color: "var(--text-secondary)",
               margin: 0,
             }}
           >
@@ -316,7 +316,7 @@ export function OnboardingConfirmation({
           <p
             style={{
               fontSize: "var(--font-size-sm)",
-              color: "var(--color-gray-cool-70)",
+              color: "var(--text-secondary)",
               margin: 0,
             }}
           >
@@ -370,7 +370,12 @@ export function OnboardingConfirmation({
               </div>
             </div>
             {onboarding ? (
-              <Pill icon="schedule" bg="var(--color-blue-5v)" fg="var(--theme-primary)" size="lg">
+              <Pill
+                icon="schedule"
+                bg="var(--surface-status-tint)"
+                fg="var(--theme-primary)"
+                size="lg"
+              >
                 {onboardingStageLabel(onboarding.stage)}
               </Pill>
             ) : (
@@ -384,7 +389,7 @@ export function OnboardingConfirmation({
             <p
               style={{
                 fontSize: "var(--font-size-2xs)",
-                color: "var(--color-gray-cool-70)",
+                color: "var(--text-secondary)",
                 margin: 0,
                 lineHeight: 1.6,
               }}

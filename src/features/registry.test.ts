@@ -7,7 +7,7 @@ describe("FEATURES", () => {
     const entries = Object.values(FEATURES);
     const ids = entries.map((feature) => feature.id);
 
-    expect(entries).toHaveLength(30);
+    expect(entries).toHaveLength(33);
     expect(new Set(ids).size).toBe(ids.length);
     expect(Object.keys(FEATURES)).toEqual(ids);
   });
@@ -38,12 +38,14 @@ describe("FEATURES", () => {
       "eir-form-fields",
       "eir-lifecycle",
       "group-membership-reader",
+      "in-app-notifications",
       "intake-owners",
       "onboarding-request-persistence",
       "onboarding-request-status",
       "onboarding-review",
       "onboarding-wizard",
       "owner-matching",
+      "reviewer-response-notifications",
     ]);
 
     // Session-only access request state remains an explicit stub.

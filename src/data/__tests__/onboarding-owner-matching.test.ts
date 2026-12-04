@@ -101,7 +101,12 @@ function createHarness(backend: Backend): Harness {
     };
   }
   const warehouse = createSqliteWarehouse({
-    files: ["store-admin.sql", "store-teams.sql", "store-onboarding.sql"],
+    files: [
+      "store-admin.sql",
+      "store-teams.sql",
+      "store-onboarding.sql",
+      "store-notifications.sql",
+    ],
     now,
   });
   const names = createStoreNames("edp_test", "");

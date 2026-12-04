@@ -74,7 +74,7 @@ export const outlineButton: CSSProperties = {
 export const dangerButton: CSSProperties = {
   ...outlineButton,
   color: "var(--theme-error-dark)",
-  borderColor: "var(--color-red-cool-30v)",
+  borderColor: "var(--border-danger)",
 };
 /**
  * A small "Test mode" tag beside a decision taken in a preview's test mode.
@@ -87,7 +87,7 @@ export const testModeTag: CSSProperties = {
   border: "1px solid var(--theme-warning-light)",
   borderRadius: "var(--radius-sm)",
   background: "var(--theme-warning-lighter)",
-  color: "var(--color-gray-cool-80)",
+  color: "var(--text-notice)",
   fontSize: "var(--font-size-3xs)",
   fontWeight: 700,
   verticalAlign: "middle",
@@ -116,7 +116,7 @@ export function SelfDecisionTestModeNotice({
         borderLeft: "4px solid var(--theme-warning)",
         borderRadius: "var(--radius-md)",
         background: "var(--theme-warning-lighter)",
-        color: "var(--color-gray-cool-80)",
+        color: "var(--text-notice)",
         fontSize: "var(--font-size-2xs)",
         lineHeight: 1.55,
         ...style,
@@ -215,7 +215,7 @@ export function EirLoadErrorAlert({
         <p
           role="status"
           aria-live="polite"
-          style={{ margin: "10px 0 0", color: "var(--color-gray-cool-70)" }}
+          style={{ margin: "10px 0 0", color: "var(--text-secondary)" }}
         >
           Trying again…
         </p>
@@ -228,9 +228,9 @@ export function EirLoadErrorAlert({
           marginTop: 12,
           ...(retrying
             ? {
-                background: "var(--color-gray-cool-30)",
-                borderColor: "var(--color-gray-cool-30)",
-                color: "var(--color-gray-cool-70)",
+                background: "var(--surface-disabled-strong)",
+                borderColor: "var(--border-strong)",
+                color: "var(--text-secondary)",
                 cursor: "not-allowed",
               }
             : {}),
@@ -252,22 +252,22 @@ export const statusMeta: Record<
   "not-started": {
     label: "Not started",
     icon: "description",
-    bg: "var(--color-gray-5)",
-    fg: "var(--color-gray-cool-70)",
+    bg: "var(--surface-muted)",
+    fg: "var(--text-secondary)",
     bd: "var(--border-default)",
   },
   submitted: {
     label: "Submitted",
     icon: "schedule",
-    bg: "var(--color-blue-5v)",
+    bg: "var(--surface-status-tint)",
     fg: "var(--theme-primary)",
-    bd: "var(--color-blue-20v)",
+    bd: "var(--border-status-tint)",
   },
   questions: {
     label: "Sent back",
     icon: "warning",
     bg: "var(--theme-warning-lighter)",
-    fg: "var(--color-gray-cool-80)",
+    fg: "var(--text-notice)",
     bd: "var(--theme-warning-light)",
   },
   valid: {
@@ -288,7 +288,7 @@ export const statusMeta: Record<
     label: "Expired",
     icon: "event_busy",
     bg: "var(--theme-warning-lighter)",
-    fg: "var(--color-gray-cool-80)",
+    fg: "var(--text-notice)",
     bd: "var(--theme-warning-light)",
   },
   revoked: {

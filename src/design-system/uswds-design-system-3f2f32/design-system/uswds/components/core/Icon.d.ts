@@ -10,7 +10,7 @@ export type IconName =
     | "error" | "warning" | "info" | "arrow_forward" | "arrow_back"
     | "file_download" | "launch" | "account_balance" | "home"
     | "attach_money" | "medical_services" | "person" | "lock"
-    | "mail" | "public" | "rss_feed" | "facebook";
+    | "mail" | "notifications" | "public" | "rss_feed" | "facebook";
 
 export interface IconProps extends Omit<React.SVGProps<SVGSVGElement>, "name" | "color"> {
   /** Icon name from the bundled registry (e.g. "search", "check_circle"). */

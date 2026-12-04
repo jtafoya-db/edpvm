@@ -15,3 +15,17 @@ for f in fs:
 und={n:v for n,v in refs.items() if n not in defined}
 for n,v in sorted(und.items(),key=lambda x:-len(x[1])):
     print(len(v),n,"fallbacks:",sorted(set(x[2] for x in v))[:4],"e.g.",f"{v[0][0]}:{v[0][1]}")
+
+# ---- Headline: undefined tokens the app itself is responsible for ----------
+# Exempt, with the reason:
+#   --radix-*  set at runtime on the element by Radix UI's own JS, so no sheet
+#              defines them; the empty fallback is shadcn's.
+#   the vendored USWDS sheets under src/design-system/  generated upstream; not
+#              hand-edited (same exemption as the palette inventory).
+def exempt(name,uses):
+    if name.startswith("--radix-"): return True
+    return all(f.startswith("src/design-system/") for f,_,_ in uses)
+app=[(n,v) for n,v in und.items() if not exempt(n,v)]
+print("\n== headline")
+print(f"app-relevant undefined tokens: {len(app)}")
+for n,v in sorted(app): print(f"   {n} e.g. {v[0][0]}:{v[0][1]}")

@@ -355,6 +355,7 @@ describe("provisionedSchemas — grant list derived from the DDL", () => {
         "eir",
         "initiatives",
         "monitoring",
+        "notifications",
         "onboarding",
         "privacy",
         "requests",

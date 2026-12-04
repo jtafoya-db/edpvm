@@ -181,9 +181,9 @@ export function EirValidatorWorkflow({
               {refresh}
               <Pill
                 icon="description"
-                bg="var(--color-blue-5v)"
+                bg="var(--surface-status-tint)"
                 fg="var(--theme-primary)"
-                bd="var(--color-blue-20v)"
+                bd="var(--border-status-tint)"
               >
                 {actionableItems.length} awaiting action
               </Pill>
@@ -312,7 +312,7 @@ export function EirValidatorWorkflow({
                           height: 42,
                           flexShrink: 0,
                           borderRadius: "var(--radius-md)",
-                          background: "var(--color-blue-5v)",
+                          background: "var(--surface-info-tint)",
                           display: "flex",
                           alignItems: "center",
                           justifyContent: "center",
@@ -389,7 +389,7 @@ export function EirValidatorWorkflow({
                           marginTop: 14,
                           padding: "12px 16px",
                           borderLeft: "4px solid var(--theme-primary)",
-                          background: "var(--color-blue-5v)",
+                          background: "var(--surface-info-tint)",
                           fontSize: "var(--font-size-2xs)",
                           display: "grid",
                           gap: 6,

@@ -1,7 +1,7 @@
 import { z } from "zod";
 
 import { createDeltaGroupMembershipReader } from "../../group-membership";
-import type { MembershipVisibility } from "../../../data/group-membership";
+import { withoutGroupIds, type MembershipVisibility } from "../../../data/group-membership";
 import type { Registry, SessionUser, ReadFn } from "../registry.ts";
 import type { StoreNames } from "../sql-builder.ts";
 import type { SqlClient } from "../sql-client.ts";
@@ -11,18 +11,34 @@ export interface MembershipAreaConfig {
   schema: string;
 }
 
+function readClient(read: ReadFn): SqlClient {
+  return {
+    execute: (async (statement: Parameters<SqlClient["execute"]>[0]) => ({
+      rows: await read(statement),
+      numAffectedRows: null,
+    })) as SqlClient["execute"],
+  };
+}
+
+/**
+ * An unscoped reader for server-side rules that need the whole roster (the
+ * reviewer notification fan-out, #101). Its rows never go to the browser.
+ */
+export function systemMembershipReaderFor(config: MembershipAreaConfig, read: ReadFn) {
+  return createDeltaGroupMembershipReader({
+    ...config,
+    client: readClient(read),
+    visibility: async () => ({ edpStaff: true }),
+  });
+}
+
 export function membershipReaderFor(
   config: MembershipAreaConfig,
   user: SessionUser,
   names: StoreNames,
   read: ReadFn,
 ) {
-  const client = {
-    execute: (async (statement: Parameters<SqlClient["execute"]>[0]) => ({
-      rows: await read(statement),
-      numAffectedRows: null,
-    })) as SqlClient["execute"],
-  };
+  const client = readClient(read);
   const visibility = async (): Promise<MembershipVisibility> => {
     if (user.isAdmin) return { edpStaff: true };
     const rows = await read<{ domain: string; dataset_tag: string }>({
@@ -96,6 +112,12 @@ export function registerMembershipArea(registry: Registry, config: MembershipAre
     name: "latest-run",
     app: "tenant",
     query: z.object({}).strict(),
-    run: ({ user, names, read }) => membershipReaderFor(config, user, names, read).latestRun(),
+    // Freshness for everyone; the group IDs only for EDP staff (#101). The
+    // server-side rules (change-list verification, reviewer fan-out) read
+    // the full run through the reader, not through this endpoint.
+    run: async ({ user, names, read }) => {
+      const run = await membershipReaderFor(config, user, names, read).latestRun();
+      return run && !user.isAdmin ? withoutGroupIds(run) : run;
+    },
   });
 }

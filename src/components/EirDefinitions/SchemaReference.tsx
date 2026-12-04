@@ -402,7 +402,7 @@ export const SchemaReference = forwardRef<SchemaReferenceHandle>(function Schema
               style={{
                 ...code,
                 fontSize: "var(--font-size-3xs, 12px)",
-                background: "var(--color-gray-cool-2, #f1f3f6)",
+                background: "var(--surface-subtle, #f1f3f6)",
                 padding: 10,
                 overflowX: "auto",
                 margin: 0,

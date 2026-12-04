@@ -77,24 +77,36 @@ def classify_member_reference(reference: str) -> str:
 def validate_allowlist(groups):
     required = {"group_id", "group_name", "kind", "domain", "managed_by"}
     seen = set()
+    admins = 0
     for group in groups:
-        missing = required - group.keys()
-        if (missing or group.get("kind") not in {"domain", "dataset"}
+        # The `admin` kind is the EDP admin group only (#148 decision 2, #226): it
+        # has no domain or dataset, and its rows aren't read through row filters.
+        needed = required - {"domain"} if group.get("kind") == "admin" else required
+        missing = needed - group.keys()
+        if (missing or group.get("kind") not in {"domain", "dataset", "admin"}
                 or group.get("managed_by") not in {"scim", "manual"}):
             raise ValueError(
                 f"Invalid allowlist entry {group!r}; missing={sorted(missing)}"
             )
-        if not all(str(group.get(field, "")).strip() for field in required):
+        if not all(str(group.get(field, "")).strip() for field in needed):
             raise ValueError(f"Allowlist values must be non-empty: {group!r}")
         if group["group_id"] in seen:
             raise ValueError(f"Duplicate allowlist group_id: {group['group_id']}")
         seen.add(group["group_id"])
+        if group["kind"] == "admin":
+            admins += 1
+            if admins > 1:
+                raise ValueError("Only one allowlist entry may be the admin kind")
+            if group.get("domain") or group.get("dataset_tag"):
+                raise ValueError(f"The admin group has no domain or dataset_tag: {group!r}")
+            continue
         # The snapshot reads through the workspace SCIM API, which also returns
         # workspace-local groups. Those are invisible to is_account_group_member()
         # (the #115 row-filter path), so snapshotting one would silently produce
         # rows no one can read. Until the Account Groups API path lands and can
         # verify scope automatically, require the operator to assert it per entry
-        # and fail closed otherwise.
+        # and fail closed otherwise. (The admin group is read by the app's own
+        # service principal on the server, never through that row filter.)
         if group.get("account_group") is not True:
             raise ValueError(
                 f"Allowlist entry must set account_group: true (confirm it is an "
@@ -103,6 +115,35 @@ def validate_allowlist(groups):
         if (group["kind"] == "dataset"
                 and (not group.get("dataset_tag") or group["managed_by"] != "manual")):
             raise ValueError("Dataset groups require dataset_tag and managed_by=manual")
+
+EDP_ADMIN_GROUP_NAME = "EDP admin group"
+
+def with_admin_group(groups, admin_group_id):
+    """The allowlist with the EDP admin group (EDP_ADMIN_GROUP_ID) as its one admin entry.
+
+    The EDP admin group is collected by default wherever the deployment sets
+    its id, so reviewer notifications can fan out to its members (#101). An
+    operator may list it explicitly (kind admin) to set managed_by; otherwise
+    it is added as manual, the stricter removal guard, with its name read from
+    SCIM. Only this one group is added: this is not a user directory (#249).
+    """
+    admin_id = (admin_group_id or "").strip()
+    admins = [group for group in groups if group.get("kind") == "admin"]
+    if not admin_id:
+        if admins:
+            raise ValueError("An admin allowlist entry needs admin_group_id (EDP_ADMIN_GROUP_ID)")
+        return list(groups)
+    for group in groups:
+        if group["group_id"] == admin_id and group.get("kind") != "admin":
+            raise ValueError(f"The EDP admin group must be kind admin, not {group.get('kind')!r}")
+    if any(group["group_id"] != admin_id for group in admins):
+        raise ValueError("Only the EDP admin group (admin_group_id) may be kind admin")
+    if admins:
+        return list(groups)
+    return [*groups, {
+        "group_id": admin_id, "group_name": EDP_ADMIN_GROUP_NAME, "kind": "admin",
+        "managed_by": "manual", "name_from_scim": True,
+    }]
 
 def retry(call: Callable[[], T], is_retryable: Callable[[Exception], bool],
           attempts: int = 5, sleep: Callable[[float], None] = time.sleep) -> T:

@@ -30,6 +30,7 @@ All tables live in the bundle's catalog (`catalog_name` in `databricks.yml`).
 | `change_list`     | The **change list**                                                    |
 | `eir`             | **EIRs**, their submissions and drafts; published **EIR definitions**  |
 | `privacy`         | Immutable privacy-notice acknowledgments                               |
+| `notifications`   | In-app **notifications** (#101) and who has read them                  |
 | `admin`           | `display_counters`: the next change-list number (`CL`)                 |
 | `membership`      | The group snapshot (#109): who Databricks says is in each group        |
 | `audit`           | The one view of every action                                           |
@@ -545,11 +546,48 @@ Rows are never updated or deleted. Repeated and concurrent acknowledgment comman
 
 Under [ADR-0008](adr/0008-separate-tenant-and-staff-apps.md), only the tenant app's server-side command path writes acknowledgments. Staff receives the read-only `privacy/audit` path needed to inspect a person's notice history. Privacy is intentionally absent from the combined `audit.actions` SQL view, so `create_audit_view` does not depend on `create_privacy_tables`.
 
+### Notifications (`notifications`)
+
+In-app notifications (#101). A notification is a reference to the action that caused it, never a copy of its text: the reviewer's questions and the provider's answer stay on the onboarding action (`note`, `payload`) and are read when the recipient opens the list, and only while they can still open the request (the provider, or a reviewer at its review stage). `notifications` has no free-text column at all. `notification_actions` has the shared action columns, so it has `note`, `payload`, `command` and `result`, but a `read` action fills them only with references: `note` and `payload` are null, `command` is the canonical command (area, name, actor ID, expected version and `{ notificationId }`, or `{}` for mark all read), and `result` is the notification ID and read time; `actor_display` is the reader's own display name. Neither table ever holds a copy of anything a provider or reviewer typed (#141 FTI note). `ddl-files.test.ts` pins the `notifications` columns, and "stores no free text on a notification or read row" in `src/data/__tests__/notifications.test.ts` checks every stored row of both tables, on both backends, for the questions, the answer and the request title.
+
+**`notifications`** is append-only: one row per recipient per source action, written in the source command's own `BEGIN ATOMIC` block (ADR-0007), so a refused or rolled-back command writes none and a replayed idempotency key writes no second one. The actor is never a recipient.
+
+| Column                   | Type        | Meaning                                                                                             |
+| ------------------------ | ----------- | --------------------------------------------------------------------------------------------------- |
+| `id`                     | `STRING`    | Primary key: a follow-on ID of the source action                                                    |
+| `recipient_principal_id` | `STRING`    | The one person it's for                                                                             |
+| `kind`                   | `STRING`    | `onboarding-send-back` (to the provider) or `onboarding-response` (to each reviewer-group member)   |
+| `stage`                  | `STRING`    | The review stage it was sent back from, or returned to                                              |
+| `source_record_id`       | `STRING`    | The onboarding request's UUID                                                                       |
+| `source_action_id`       | `STRING`    | The `onboarding_request_actions` row that caused it                                                 |
+| `actor_principal_id`     | `STRING`    | Who took that action                                                                                |
+| `actor_app`              | `STRING`    | Which identity wrote it (ADR-0008 decision 5): any `ActorApp`, `tenant`, `staff`, `job` or `system` |
+| `created_at`             | `TIMESTAMP` | When                                                                                                |
+
+**Who gets one.** A send-back notifies the request's data provider (capability `in-app-notifications`, live). A resubmission notifies each current member of the stage's reviewer group, which is the EDP admin group for both stages in the MVP (#148 decision 2, #226): one row and one read state each (#101 Q1 decision). Members come from the group snapshot (`membership.group_members`, #115) on the server, when the row is written: the rows of kind `admin`, which the snapshot job collects for the `EDP_ADMIN_GROUP_ID` group wherever it's set (product owner decision, 2026-10-31; see `docs/group-membership-snapshot.md`). A row of any other kind never counts. The newest `snapshot_runs` row must be complete, have ended within 30 minutes (the change list's freshness rule) and have read the admin group. Only the EDP admin group is collected for this; the snapshot isn't a user directory (#249). Otherwise no reviewer row is written and the resubmit action's `payload.reviewerNotification` records `undelivered` with the reason (`no-admin-group`, `snapshot-missing`, `snapshot-stale`, `group-not-in-snapshot`, `no-recipients`); the request still moves to the inbox, and both the provider and the reviewers see that nobody was notified. A delivered fan-out records `delivered` (capability `reviewer-response-notifications`, live). It needs a fresh run: the job is scheduled in production and run by hand on a preview. Someone who joins the group later gets nothing for earlier resubmissions; someone who leaves keeps their rows but reads them through the staff surface only while they're EDP staff.
+
+**`notification_actions`** is the action table: one `read` row when a recipient opens a notification or marks it, or marks all read (the rest as follow-on actions of one command). A notification is read once its recipient has a `read` row; a second mark is refused as `already-read`, which the client treats as done. The actor is always the recipient: mark-read finds only the caller's own notifications and answers 404 for anyone else's.
+
+**Kinds and apps.** Each kind belongs to one app surface (ADR-0008): send-backs to the tenant app (`notifications/mine`, `unread-count`, `mark-read`, `mark-all-read`), responses to the staff app (the same names prefixed `staff-`, EDP staff only). Adding a kind, such as EIR send-backs (#85, #345) or access-request decisions (#91), needs no table or column change; the steps are below.
+
+**Adding a notification kind.** No table or column changes; these steps, in order:
+
+1. **The kind.** Add it to `NotificationKind` and `NOTIFICATION_KIND_SPECS` (`src/data/notifications/types.ts`): its source, who receives it and its app surface (`tenant` or `staff`).
+2. **The DDL.** Add the value to the `notifications_kind` CHECK in `resources/store-notifications.sql`. It's dropped and re-added, so a provisioned store takes it on the next `provision_store` run. `ddl-files.test.ts` fails until the CHECK list equals `NOTIFICATION_KINDS`.
+3. **Link, stage label and words.** Add the source's link and stage label to `NOTIFICATION_SOURCES` (`src/data/notifications/source.ts`) and the kind's display words to `KIND_TEXT` (`src/components/Notifications/NotificationsScreen.tsx`). The source owns its stage vocabulary; stored `stage` is deliberately a plain string.
+4. **The writer.** In the source command's plan, call `insertNotifications(ctx, …)` (`src/server/delta/areas/notifications-model.ts`) after every refusal check. It can be called more than once per command, and it never notifies the actor. In the memory adapter, call the single `NotificationOutbox.enqueue` path with the kind, source IDs, stage, recipients and actor; the outbox builds the rows. A job-written kind uses `actor_app` `job`, which the CHECK already allows.
+5. **Recipients.** Use `resolveNotificationRecipients` for a named person or group. Group recipients are accepted only from a fresh, complete snapshot that actually read the requested group; every source records the returned `delivered` or explicit `undelivered` outcome as `notificationDelivery` on its own action. The shared memory and Delta write paths take that same outcome with the resolved recipients.
+6. **A new source** (anything but onboarding requests). Add one `NOTIFICATION_SERVER_SOURCES` entry (`src/server/delta/areas/notification-sources.ts`) containing its SQL join, snapshot join, current-view authorization and source projection. The generic notification area iterates the registry; it contains no source-table join or visibility rule. Store no free text on the notification.
+7. **Tests.** Add the kind to the dual-backend contract in `src/data/__tests__/notifications.test.ts`: who gets it, the actor never does, emit/list/unread/open/mark-read work, a refused or replayed command writes none, and no free text is stored.
+8. **The capability registry.** Declare the kind's capability honestly in `src/features/registry.ts`.
+
+**Retention.** Kept indefinitely, like every other application table, until #147 decides a rule. That default isn't IRS approval. Notifications are absent from the combined `audit.actions` view: they record who was told, not a decision, and the source action is already there.
+
 ### Group snapshot (`membership`)
 
 These are #109's tables (`resources/membership-schema.sql` on its branch), kept as they are. They record what Databricks shows, not what anyone did in the app, so they aren't action tables, and the snapshot job owns them.
 
-- **`group_members`**: one row per (`group_id`, `user_id`): `group_name`, `kind` (domain or dataset), `domain`, `dataset_tag`, `managed_by`, `email`, `display_name`, `first_seen`, `last_seen`, `removed_at`. Change Data Feed is on. Only `first_seen` and `removed_at` changes are membership history; `last_seen` moves every run.
+- **`group_members`**: one row per (`group_id`, `user_id`): `group_name`, `kind` (domain, dataset, or admin for the EDP admin group only, #101), `domain` (null for admin), `dataset_tag`, `managed_by`, `email`, `display_name`, `first_seen`, `last_seen`, `removed_at`. Change Data Feed is on. Only `first_seen` and `removed_at` changes are membership history; `last_seen` moves every run.
 - **`snapshot_runs`**: one row per run: `run_id`, `started_at`, `ended_at`, `status`, `groups_expected`, `groups_read`, `unresolved_members`, `message`. A run is complete only when its expected set is non-empty and every expected group was read.
 
 Two names differ from these conventions: `user_id` holds a Databricks account ID (`person_principal_id` here), and `first_seen`/`last_seen` don't end in `_at`. Renaming them before #109 merges is cheap; after, it's a migration.

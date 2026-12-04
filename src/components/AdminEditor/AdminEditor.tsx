@@ -175,11 +175,11 @@ const outlineBtn: React.CSSProperties = {
 const dangerBtn: React.CSSProperties = {
   ...outlineBtn,
   color: "var(--theme-error-dark)",
-  borderColor: "var(--color-red-cool-30v)",
+  borderColor: "var(--border-danger)",
 };
 
 const pre: React.CSSProperties = {
-  background: "var(--color-gray-cool-90)",
+  background: "var(--surface-code)",
   color: "#e7eef5",
   borderRadius: "var(--radius-md)",
   padding: 16,
@@ -716,7 +716,7 @@ export function AdminEditor({
           gap: 10,
           alignItems: "center",
           padding: "12px 16px",
-          background: "var(--color-orange-5v)",
+          background: "var(--surface-accent-warm-tint)",
           color: "var(--theme-accent-warm-dark)",
           borderRadius: "var(--radius-md)",
           fontSize: "var(--font-size-2xs)",
@@ -823,8 +823,8 @@ export function AdminEditor({
           gap: 10,
           alignItems: "center",
           padding: "12px 16px",
-          background: "var(--color-blue-5v)",
-          color: "var(--color-blue-warm-70v)",
+          background: "var(--surface-info-tint)",
+          color: "var(--theme-primary-dark)",
           borderRadius: "var(--radius-md)",
           fontSize: "var(--font-size-2xs)",
           lineHeight: 1.5,
@@ -995,7 +995,7 @@ export function AdminEditor({
                 fontFamily: "var(--font-sans)",
                 fontSize: "var(--font-size-2xs)",
                 fontWeight: active ? 700 : 500,
-                color: active ? "var(--theme-primary)" : "var(--color-gray-cool-60)",
+                color: active ? "var(--theme-primary)" : "var(--text-muted)",
                 borderBottom: active ? "3px solid var(--theme-primary)" : "3px solid transparent",
                 marginBottom: -1,
               }}

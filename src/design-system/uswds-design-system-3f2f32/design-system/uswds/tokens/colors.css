@@ -618,6 +618,42 @@
   --border-default: var(--color-gray-cool-10);
   --border-strong: var(--color-gray-cool-30);
 
+  /* ---- App roles (DM-2, #352) ----
+     Each role has one job (a text colour, a fill or a border), so a theme
+     can override it in place. Live UI references these, never the palette.
+     Light values are the palette tokens the call sites used before. */
+  --surface-faint: var(--color-gray-cool-1); /* nav bar, file and list wells */
+  --surface-inset: var(--color-gray-cool-5); /* quoted answer */
+  --surface-neutral-tint: var(--color-gray-cool-10); /* neutral pill */
+  --surface-disabled: var(--color-gray-cool-20); /* pending (busy) control */
+  --surface-disabled-strong: var(--color-gray-cool-30); /* retrying control */
+  --surface-inverse: var(--color-gray-cool-80); /* dark chip behind light text */
+  --surface-code: var(--color-gray-cool-90); /* code block */
+  --surface-selected: var(--color-blue-5v); /* selected or active option, row or tab */
+  --surface-info-tint: var(--color-blue-5v); /* informational note, pill, icon chip */
+  --surface-status-tint: var(--color-blue-5v); /* role or status badge (Owner, Submitted) */
+  --surface-accent-warm-tint: var(--color-orange-5v);
+  --surface-warning-tint: var(--color-gold-5v);
+  --surface-secondary-tint: var(--color-red-cool-10v);
+  --surface-accent-violet-tint: var(--color-violet-10v);
+  --text-secondary: var(--color-gray-cool-70); /* supporting text and icons */
+  --text-subtle: var(--color-gray-cool-50); /* unselected choice icons, arrows */
+  --text-notice: var(--color-gray-cool-80); /* body of warnings and status notices */
+  --text-reverse-muted: var(--color-blue-20v); /* secondary text on --surface-dark */
+  --text-on-warning-tint: var(--color-gold-70v);
+  --text-accent-violet: var(--color-violet-60v);
+  --border-emphasis: var(--color-gray-cool-50); /* editor frame, quote rule */
+  --border-disabled: var(--color-gray-cool-40);
+  --border-info-tint: var(--color-blue-20v);
+  --border-status-tint: var(--color-blue-20v);
+  --border-danger: var(--color-red-cool-30v); /* destructive outline button */
+  --border-secondary-tint: var(--color-red-cool-30v);
+  --border-accent-violet: var(--color-violet-60v);
+  --border-accent-violet-tint: var(--color-violet-20v); /* border on the violet tint */
+
+  /* ---- Focus ---- */
+  --theme-focus: var(--color-blue-40v); /* code editor focus ring */
+
   /* ---- Links ---- */
   --link-default: var(--theme-primary);
   --link-hover: var(--theme-primary-dark);

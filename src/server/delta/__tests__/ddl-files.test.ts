@@ -19,6 +19,7 @@ import { readFileSync, readdirSync } from "node:fs";
 import { join } from "node:path";
 import { describe, expect, it } from "vitest";
 
+import { NOTIFICATION_KINDS } from "../../../data/notifications/types.ts";
 import { createAppRegistry } from "../areas/index.ts";
 import FIRST_SHAPES from "./ddl-first-shapes.json";
 
@@ -415,5 +416,26 @@ describe("provisioning DDL files", () => {
       .filter((s) => !s.includes("edp_migrate_write_check_actions_result"))
       .join(";\n");
     expect(unmigratedColumns(without)).toEqual(["admin.write_check_actions.result"]);
+  });
+
+  it("keeps notifications to references: no free-text column, and every kind in the CHECK (#101)", () => {
+    const text = uncommented(readFileSync(join(DIR, "store-notifications.sql"), "utf8"));
+    const notifications = tablesOf(text).find((t) => t.table === "notifications.notifications")!;
+    expect(notifications.columns).toEqual([
+      "id",
+      "recipient_principal_id",
+      "kind",
+      "stage",
+      "source_record_id",
+      "source_action_id",
+      "actor_principal_id",
+      "actor_app",
+      "created_at",
+    ]);
+    // Adding a kind is one entry here and one in NOTIFICATION_KIND_SPECS: no table change.
+    const check = /ADD CONSTRAINT notifications_kind CHECK \(kind IN \(([^)]*)\)\)/.exec(text);
+    expect(check?.[1]?.split(",").map((kind) => kind.trim().replace(/^'|'$/g, ""))).toEqual(
+      NOTIFICATION_KINDS,
+    );
   });
 });

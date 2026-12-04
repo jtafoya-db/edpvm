@@ -42,8 +42,8 @@ export function EirAnswers({
           style={{
             margin: "0 0 12px",
             padding: "10px 14px",
-            borderLeft: "4px solid var(--color-gray-cool-50)",
-            background: "var(--color-gray-cool-5)",
+            borderLeft: "4px solid var(--border-emphasis)",
+            background: "var(--surface-inset)",
             fontSize: "var(--font-size-2xs)",
           }}
         >
@@ -84,7 +84,7 @@ export function EirAnswers({
                     <dt
                       style={{
                         flex: "1 1 260px",
-                        color: "var(--color-gray-cool-70)",
+                        color: "var(--text-secondary)",
                         fontSize: "var(--font-size-2xs)",
                         lineHeight: 1.5,
                       }}
@@ -166,7 +166,7 @@ export function EirAnswers({
                           display: "flex",
                           gap: 6,
                           alignItems: "flex-start",
-                          color: "var(--color-gray-cool-80)",
+                          color: "var(--text-notice)",
                           fontSize: "var(--font-size-3xs)",
                         }}
                       >

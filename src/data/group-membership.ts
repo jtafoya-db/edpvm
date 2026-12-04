@@ -1,4 +1,10 @@
-export type GroupKind = "domain" | "dataset";
+/**
+ * `admin` is the EDP admin group (EDP_ADMIN_GROUP_ID, #148 decision 2, #226),
+ * the snapshot's one admin entry: reviewer notifications fan out to its
+ * members (#101). It has no domain (an empty string) or dataset tag. It is
+ * the only group of its kind; the snapshot is not a user directory (#249).
+ */
+export type GroupKind = "domain" | "dataset" | "admin";
 export type GroupManager = "scim" | "manual";
 export interface GroupMembership {
   groupName: string;
@@ -29,6 +35,17 @@ export interface SnapshotRun {
   /** True only when a non-empty expected set was read in full. */
   complete: boolean;
 }
+/**
+ * A run as anyone but EDP staff may see it: when it ran, its status and
+ * whether it was complete, but no group IDs. The expected and read sets name
+ * every collected group, the EDP admin group's stable SCIM ID among them
+ * (#101), which only the approved location may hold (production checklist,
+ * section 2). `complete` is worked out from the full sets before they're dropped.
+ */
+export function withoutGroupIds(run: SnapshotRun): SnapshotRun {
+  return { ...run, groupsExpected: [], groupsRead: [] };
+}
+
 /** A run is complete only when a non-empty expected set was wholly read. */
 export function isCompleteRun(groupsExpected: string[], groupsRead: string[]): boolean {
   return (

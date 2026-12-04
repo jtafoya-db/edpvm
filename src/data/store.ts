@@ -32,6 +32,7 @@ import type { OnboardingStore } from "./onboarding/store";
 import type { AccessRequestStore } from "./access-requests/store";
 import type { DatasetTeamStore } from "./datasets/team-store";
 import type { GroupMembershipReader } from "./group-membership";
+import type { NotificationStore } from "./notifications/types";
 import type { ManagerDirectory } from "./manager-directory";
 
 /** Reference/catalog reads: domains, datasets, bundles, systems, personas, tenants, user. */
@@ -102,4 +103,6 @@ export interface DataStore {
   onboarding: OnboardingStore;
   /** Access requests to dataset owners (ADR-0005). */
   accessRequests: AccessRequestStore;
+  /** The signed-in person's in-app notifications (#101). */
+  notifications: NotificationStore;
 }

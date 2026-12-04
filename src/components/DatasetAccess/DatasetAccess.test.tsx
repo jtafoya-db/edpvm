@@ -705,7 +705,7 @@ describe("ChangeListScreen", () => {
     const table = await screen.findByRole("table", { name: "Change-list entries" });
     const superseded = within(table).getByText("Superseded by CL-0002");
     const row = superseded.closest("tr");
-    expect(row).toHaveStyle({ background: "var(--color-gray-cool-2)" });
+    expect(row).toHaveStyle({ background: "var(--surface-subtle)" });
     expect(row).toHaveTextContent(
       "A later entry replaced this change. It is no longer pending and cannot be marked applied.",
     );

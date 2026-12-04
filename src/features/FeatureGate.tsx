@@ -39,7 +39,7 @@ export function FeatureGate({ id, children, presentation = "surface" }: FeatureG
           style={{
             display: "inline-block",
             borderRadius: "var(--radius-pill)",
-            background: "var(--color-blue-5v)",
+            background: "var(--surface-info-tint)",
             color: "var(--theme-primary)",
             padding: "5px 13px",
             fontSize: "var(--font-size-3xs)",
@@ -165,7 +165,7 @@ export function FeatureGate({ id, children, presentation = "surface" }: FeatureG
             top: 12,
             zIndex: 1,
             borderRadius: "var(--radius-pill)",
-            background: "var(--color-gray-cool-80)",
+            background: "var(--surface-inverse)",
             color: "white",
             padding: "5px 10px",
             fontSize: "var(--font-size-3xs)",

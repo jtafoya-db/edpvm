@@ -7,7 +7,7 @@ import * as s from "./styles";
 export const dangerBtn: CSSProperties = {
   ...s.outlineBtn,
   color: "var(--theme-error-dark)",
-  borderColor: "var(--color-red-cool-30v)",
+  borderColor: "var(--border-danger)",
 };
 
 export const smallBtn: CSSProperties = { padding: "5px 10px", fontSize: "var(--font-size-3xs)" };

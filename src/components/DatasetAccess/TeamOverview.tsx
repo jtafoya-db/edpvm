@@ -209,7 +209,7 @@ export function PeopleTable({
                       {person.roles.map((r) => (
                         <Pill
                           key={r}
-                          bg={removed ? "var(--color-gray-5)" : "var(--color-blue-5v)"}
+                          bg={removed ? "var(--surface-muted)" : "var(--surface-status-tint)"}
                           fg={removed ? "var(--text-muted)" : "var(--theme-primary-dark)"}
                         >
                           {roles.roles[r].label}
@@ -321,7 +321,7 @@ function kpiCard(active: boolean): CSSProperties {
     padding: 24,
     font: "inherit",
     color: "var(--text-default)",
-    background: active ? "var(--color-blue-5v)" : "var(--surface-default)",
+    background: active ? "var(--surface-selected)" : "var(--surface-default)",
     border: `1px solid ${active ? "var(--theme-primary)" : "var(--border-default)"}`,
     borderRadius: "var(--radius-lg)",
     boxShadow: active ? "inset 0 0 0 1px var(--theme-primary), var(--shadow-1)" : "var(--shadow-1)",
@@ -334,7 +334,7 @@ function kpiIcon(warn?: boolean): CSSProperties {
     height: 44,
     flexShrink: 0,
     borderRadius: "var(--radius-md)",
-    background: warn ? "var(--theme-warning-lighter)" : "var(--color-blue-5v)",
+    background: warn ? "var(--theme-warning-lighter)" : "var(--surface-info-tint)",
     display: "flex",
     alignItems: "center",
     justifyContent: "center",

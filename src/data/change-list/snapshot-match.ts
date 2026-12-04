@@ -5,7 +5,7 @@ import { isMembershipEntry, type ChangeListEntry } from "./types";
 /** Two missed 15-minute snapshot opportunities, matching the freshness monitor default. */
 export const MAX_MEMBERSHIP_SNAPSHOT_AGE_MS = 30 * 60 * 1000;
 
-function isFreshCompleteRun(run: SnapshotRun | null, now: Date): run is SnapshotRun {
+export function isFreshCompleteRun(run: SnapshotRun | null, now: Date): run is SnapshotRun {
   if (
     !run ||
     run.status !== "succeeded" ||
